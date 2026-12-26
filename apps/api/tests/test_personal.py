@@ -287,7 +287,8 @@ def test_profile_without_identity_photo_and_directory_privacy(context):
     member = c.post("/api/v1/members", json=make_body(unit.id)).json()
     with h["session_factory"]() as db:
         profile = db.get(PersonalProfile, w["editor"].id)
-        assert "1000000000" not in profile.details_encrypted\n        assert unpack(profile.details_encrypted)["identity_number"] == "১০০০০০০০০০"
+        assert "1000000000" not in profile.details_encrypted
+        assert unpack(profile.details_encrypted)["identity_number"] == "১০০০০০০০০০"
         assert "data:image" not in profile.details_encrypted
         profile.member_id = UUID(member["id"])
         db.commit()
