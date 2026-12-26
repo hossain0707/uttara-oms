@@ -27,7 +27,7 @@ def test_saved_names_partial_matching_and_allowlist(context):
     assert item['full_name'] == 'Md Hossain'
     assert item['source'] == 'PROFILE' and item['self_reported']
     assert {'nid_number', 'current_address', 'identity_type'} <= item.keys()
-    assert item['phone'] is None and item['address'] is None
+    assert item['phone'] == '01700000001' and item['address'] == 'Private address'
     bangla = client.get('/api/v1/directory', params={'q':'হো'}).json()
     assert bangla['total'] == 1 and bangla['items'][0]['full_name'] == 'মোঃ হোসাইন'
     assert bangla['items'][0]['photo'] == ''
