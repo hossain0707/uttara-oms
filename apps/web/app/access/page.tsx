@@ -41,6 +41,9 @@ const roles = [
   "UNIT_EDITOR",
 ] as const;
 export default function AccessPage() {
+  const [category,setCategory]=useState("all");
+  const [accountSearch,setAccountSearch]=useState("");
+  const inCategory=(u:User,key:string)=>key==="all"||(key==="owner"?!!u.is_master_admin:key==="general"?!u.roles.length&&!u.is_master_admin:!u.is_master_admin&&u.roles.some(r=>r.role===key));
   const [identity, setIdentity] = useState<Identity | null>(null);
   const [requests, setRequests] = useState<Request[]>([]);
   const [users, setUsers] = useState<User[]>([]);
@@ -171,7 +174,7 @@ export default function AccessPage() {
           responsibility before requesting a permission change. An independent
           main administrator approves administrator-initiated changes.
         </p>
-        <form onSubmit={submit}>
+        <form id="account-permission-editor" onSubmit={submit}>
           <div className="form-grid">
             <div className="form-field">
               <label htmlFor="grant-account">Registered account</label>
@@ -337,7 +340,7 @@ export default function AccessPage() {
       <PersonalAssignments users={users} />
       <div className="panel" style={{ padding: 0, overflow: "hidden" }}>
         <div style={{ padding: 24 }}>
-          <h2>Accounts and approved permissions</h2>
+          <h2>Accounts by role</h2><div className="toolbar" aria-label="Account categories">{[["all","All accounts"],["general","General users"],["THANA_ADMIN","Thana admins"],["WARD_ADMIN","Ward responsible"],["UNIT_EDITOR","Unit responsible"],["THANA_VIEWER","Viewers"],["owner","Master Admin"]].map(([key,title])=><button type="button" key={key} aria-pressed={category===key} className={category===key?"primary-btn":"secondary-btn"} onClick={()=>setCategory(key)}>{title} ({users.filter(u=>inCategory(u,key)).length})</button>)}</div><label htmlFor="account-role-search">Search accounts</label><input id="account-role-search" className="input" placeholder="Search email" value={accountSearch} onChange={e=>setAccountSearch(e.target.value)}/>
           <p className="subhead">
             Registered application accounts and assigned permissions.
           </p>
@@ -349,11 +352,11 @@ export default function AccessPage() {
                 <th>Email</th>
                 <th>Identity</th>
                 <th>Roles</th>
-                <th>Status</th>
+                <th>Status</th><th>Actions</th>
               </tr>
             </thead>
             <tbody>
-              {users.map((u) => (
+              {users.filter(u=>inCategory(u,category)&&u.email.toLowerCase().includes(accountSearch.toLowerCase())).map((u) => (
                 <tr key={u.id}>
                   <td>{u.email}</td>
                   <td>{u.auth_sub.slice(0, 10)}…</td>
@@ -367,7 +370,7 @@ export default function AccessPage() {
                     {!u.roles.length&&<span className="hint">Personal account — no administrative permissions</span>}
                     {actionId.startsWith(u.id)&&message&&<p className="hint" role="status">{message}</p>}
                   </td>
-                  <td>{u.active ? "Active" : "Inactive"}</td>
+                  <td>{u.active ? "Active" : "Inactive"}</td><td><a className="secondary-btn" href="#account-permission-editor" onClick={()=>{setAuthSub(u.auth_sub);setEmail(u.email);setOperation("GRANT");setScope("");}}>Manage account</a></td>
                 </tr>
               ))}
             </tbody>
