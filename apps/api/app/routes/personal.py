@@ -65,7 +65,7 @@ class Book(InputModel):
 
 class ProfileData(InputModel):
     # Compatibility input only; discarded, never returned or saved.
-    identity_type: Literal["", "NID", "PASSPORT"] = ""
+    identity_type: Literal["", "NID"] = ""
     identity_number: str = Field(default="", max_length=30)
     photo: str = Field(default="", max_length=160000)
     directory_sharing: bool = False
@@ -206,17 +206,21 @@ class Review(InputModel):
 def profile_view(row):
     return {
         "version": row.version if row else 0,
-        "details": reviewer_profile(row) if row else {},
+        "details": private_profile(row) if row else {},
         "goals": unpack(row.goals_encrypted).get("items", []) if row else [],
         "reviewer_assigned": bool(row and row.reviewer_id),
         "member_linked": bool(row and row.member_id),
     }
 
 
+def private_profile(row):
+    return unpack(row.details_encrypted) if row else {}
+
+
 def reviewer_profile(row):
-    # Deprecated identity fields are excluded from every profile response.
+    # Sensitive identity/contact fields are excluded from reviewer responses.
     return {k: v for k, v in unpack(row.details_encrypted).items()
-            if k not in {"identity_number", "identity_type"}}
+            if k not in {"identity_number", "identity_type", "phone", "current_address", "permanent_address", "photo"}}
 
 
 def report_view(row, profile):
@@ -273,7 +277,7 @@ def save_profile(
         db, body.details.requested_unit_id
     ):
         raise HTTPException(422, "Choose an active unit")
-    details = body.details.model_dump(mode="json", exclude={"identity_number", "identity_type"})
+    details = body.details.model_dump(mode="json")
     if body.section == "reading":
         previous = unpack(row.details_encrypted) if row else {}
         if not previous.get("consent"):
@@ -281,8 +285,6 @@ def save_profile(
         details = {**previous, "books": details["books"]}
     elif not details["full_name"].strip():
         raise HTTPException(422, "Enter your full name")
-    details.pop("identity_number", None)
-    details.pop("identity_type", None)
     try:
         details["phone"] = normalize_phone(details["phone"]) or ""
     except ValueError as exc:
