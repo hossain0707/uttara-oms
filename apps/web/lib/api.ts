@@ -11,7 +11,7 @@ export type Member = {
   position: string | null; category: Category; status: string; org_node_id: string;
   joined_on: string | null; version: number;
 };
-export type DirectoryEntry = (Member & {source:"MEMBER";self_reported:false}) | (Omit<Member,"category"> & {source:"PROFILE";self_reported:true;category:Category|""});
+export type DirectoryEntry = (Member & {source:"MEMBER";self_reported:false;email?:string;current_address?:string;permanent_address?:string;nid_number?:string;identity_type?:string;profile_photo?:string}) | (Omit<Member,"category"> & {source:"PROFILE";self_reported:true;category:Category|"";email?:string;current_address?:string;permanent_address?:string;nid_number?:string;identity_type?:string;profile_photo?:string});
 export type Approval = {
   id: string; member_id: string; kind: string; proposed_value: string; status: string;
   requested_by: string; requested_at: string; reviewed_at: string | null; review_note: string | null;
