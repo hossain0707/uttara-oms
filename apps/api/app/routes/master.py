@@ -215,19 +215,28 @@ def supersede_access(db, actor, subject, role=None, scope=None):
 
 @router.get("/accounts")
 def accounts(q: str = Query(default="", max_length=120), state: Literal["all", "active", "suspended", "deleted"] = "all",
+             category: Literal["all", "general", "owner", "THANA_ADMIN", "THANA_VIEWER", "WARD_ADMIN", "UNIT_EDITOR"] = "all",
              limit: int = Query(default=20, ge=1, le=100), offset: int = Query(default=0, ge=0),
              actor: Actor = Depends(current_actor), db: Session = Depends(get_db)):
     require_owner(db, actor)
     removed = {r.target_id for r in db.query(AuditLog.target_id).filter(AuditLog.action == "MASTER_ACCOUNT_DELETED").all()}
     all_accounts = db.query(AppUser).order_by(func.lower(AppUser.email), AppUser.id).all()
+    owner_uuid = policy.owner_id(db)
+    all_grants = db.query(RoleGrant).all()
+    def in_category(user, key):
+        assigned = [g.role for g in all_grants if g.user_id == user.id]
+        return key == "all" or (key == "owner" and str(user.id) == owner_uuid) or (key == "general" and not assigned and str(user.id) != owner_uuid) or (key not in {"owner", "general"} and key in assigned and str(user.id) != owner_uuid)
+    category_counts = {key: sum(in_category(u, key) for u in all_accounts) for key in ["all", "general", "owner", "THANA_ADMIN", "THANA_VIEWER", "WARD_ADMIN", "UNIT_EDITOR"]}
     terms = name_key(q).split()
     names = {}
     # Stream encrypted rows; retain only names, never photos/documents/report contents.
-    wanted = {u.id for u in all_accounts} if q.strip() else {u.id for u in all_accounts[offset:offset + limit]} if state == "all" else {u.id for u in all_accounts}
+    wanted = {u.id for u in all_accounts} if q.strip() else {u.id for u in all_accounts[offset:offset + limit]} if state == "all" and category == "all" else {u.id for u in all_accounts}
     for profile in db.query(PersonalProfile).filter(PersonalProfile.user_id.in_(wanted)).yield_per(20):
         names[profile.user_id] = unpack(profile.details_encrypted).get("full_name", "")
     selected = []
     for user in all_accounts:
+        if not in_category(user, category):
+            continue
         erased = str(user.id) in removed
         actual = "deleted" if erased else "active" if user.active else "suspended"
         if state != "all" and state != actual:
@@ -251,7 +260,7 @@ def accounts(q: str = Query(default="", max_length=120), state: Literal["all", "
                       "policy": snapshot(policy.latest_policy(db, user.id))})
     policy.event(db, actor, "MASTER_ACCOUNTS_READ", "accounts", {"offset": offset, "limit": limit, "returned": len(items)})
     db.commit()
-    return {"items": items, "total": len(selected), "limit": limit, "offset": offset,
+    return {"items": items, "total": len(selected), "limit": limit, "offset": offset, "category_counts": category_counts,
             "stats": {"registered": len(all_accounts), "active": sum(u.active and str(u.id) not in removed for u in all_accounts),
                       "suspended": sum(not u.active and str(u.id) not in removed for u in all_accounts), "deleted": len(removed)}}
 
