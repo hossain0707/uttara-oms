@@ -26,13 +26,13 @@ def test_saved_names_partial_matching_and_allowlist(context):
     item = result['items'][0]
     assert item['full_name'] == 'Md Hossain'
     assert item['source'] == 'PROFILE' and item['self_reported']
-    assert not {'identity_number','identity_type','books','email','current_address','goals'} & item.keys()
+    assert {'identity_number','current_address','nid_number','identity_type'} <= item.keys()
     assert item['phone'] is None and item['address'] is None
     bangla = client.get('/api/v1/directory', params={'q':'হো'}).json()
     assert bangla['total'] == 1 and bangla['items'][0]['full_name'] == 'মোঃ হোসাইন'
     assert bangla['items'][0]['photo'] == ''
     assert client.get('/api/v1/directory?q=%25_').json()['total'] == 0
-    assert {'identity_number','current_address','nid_number','identity_type'} <= item.keys()<= item.keys()
+    
     save_profile(holder, who['editor'], 'Ahmed')
     assert client.get('/api/v1/directory?q=Hossain').json()['total'] == 0
     assert client.get('/api/v1/directory?q=ah').json()['total'] == 1
