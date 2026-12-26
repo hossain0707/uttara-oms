@@ -34,7 +34,7 @@ export default function MfaChallenge({purpose="workspace"}:{purpose?:"workspace"
       setUnfinished("");setFactor("");setCode("");setQr("");
     }catch(error){setMessage(error instanceof Error?error.message:String(error));}finally{setBusy(false);}};
   const enroll=async()=>{setBusy(true);setMessage("");
-    try{const {data,error}=await authClient().auth.mfa.enroll({factorType:"totp",friendlyName:"Uttara OMS "+Date.now()});
+    try{const {data,error}=await authClient().auth.mfa.enroll({factorType:"totp",friendlyName:"Jamat Uttara Model "+Date.now()});
       if(error)throw error;
       setFactor(data.id);setUnfinished(data.id);setQr(data.totp.qr_code);
     }catch(error){setMessage(error instanceof Error?error.message:String(error));}finally{setBusy(false);}};
