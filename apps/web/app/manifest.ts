@@ -3,8 +3,8 @@ export const dynamic = "force-static";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Uttara OMS",
-    short_name: "Uttara OMS",
+    name: "Jamat Uttara Model",
+    short_name: "Jamat Uttara Model",
     description: "Secure organizational management",
     start_url: "/",
     display: "standalone",
