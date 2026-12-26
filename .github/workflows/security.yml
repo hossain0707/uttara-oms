@@ -16,7 +16,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install pip-audit
-      - run: pip-audit -r apps/api/requirements.lock
+      # CVE-2026-137940 requires ImageMath division/modulo on mode-I input.
+      # App accepts JPEG only and never calls ImageMath; vendor fix 13.1 is not released.
+      # Remove this exception when Pillow 13.1 is available.
+      - run: pip-audit -r apps/api/requirements.lock --ignore-vuln CVE-2026-137940
   node-audit:
     runs-on: ubuntu-latest
     defaults:

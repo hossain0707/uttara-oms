@@ -13,6 +13,8 @@ export const metrics = reportMetrics;
 type Book = { title: string; total_pages: number; completed_pages: number };
 type Details = {
   photo: string;
+  identity_type: "" | "NID";
+  identity_number: string;
   directory_sharing: boolean;
   full_name: string;
   father_name: string;
@@ -44,6 +46,8 @@ type Node = {
 };
 const empty: Details = {
   photo: "",
+  identity_type: "",
+  identity_number: "",
   directory_sharing: false,
   full_name: "",
   father_name: "",
@@ -313,6 +317,7 @@ export default function PersonalWorkspace() {
                 {field("full_name", "Full name")}
                 {field("father_name", "Father’s name")}
                 {field("phone", "Mobile number", "tel")}
+                <div className="form-field full"><label htmlFor="identity_number">Bangladesh National ID (NID) number</label><input id="identity_number" className="input" inputMode="numeric" maxLength={17} placeholder="10, 13 or 17 digit NID number" value={details.identity_number || ""} onChange={e=>setDetails(d=>({...d,identity_type:e.target.value ? "NID" : "", identity_number:e.target.value.replace(/\\D/g,"")}))}/><p className="hint">Optional. Stored securely and visible only to you, the Master Admin and Thana Admin.</p></div>
                 <h3 className="form-field full">2. Occupation & responsibility</h3>
                 {field("occupation", "Occupation")}
                 {field("position", "Responsibility / position")}

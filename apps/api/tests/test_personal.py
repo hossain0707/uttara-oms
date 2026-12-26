@@ -282,12 +282,13 @@ def test_profile_without_identity_photo_and_directory_privacy(context):
     assert c.put("/api/v1/self/profile", json={"expected_version": 0, "details": {**details, "photo": "data:image/svg+xml;base64,PHN2Zz4="}}).status_code == 422
     saved = c.put("/api/v1/self/profile", json={"expected_version": 0, "details": details})
     assert saved.status_code == 200, saved.text
-    assert "identity_number" not in saved.json()["details"]
-    assert "identity_type" not in saved.json()["details"]
+    assert saved.json()["details"]["identity_number"] == "১০০০০০০০০০"
+    assert saved.json()["details"]["identity_type"] == "NID"
     member = c.post("/api/v1/members", json=make_body(unit.id)).json()
     with h["session_factory"]() as db:
         profile = db.get(PersonalProfile, w["editor"].id)
         assert "1000000000" not in profile.details_encrypted
+        assert unpack(profile.details_encrypted)["identity_number"] == "১০০০০০০০০০"
         assert "data:image" not in profile.details_encrypted
         profile.member_id = UUID(member["id"])
         db.commit()
@@ -307,7 +308,7 @@ def test_profile_without_identity_photo_and_directory_privacy(context):
     # Reading-only saves retain sharing settings and do not restore removed identity fields.
     reading = c.put("/api/v1/self/profile", json={"expected_version": 2, "section": "reading", "details": {"consent": True, "books": [{"title": "Synthetic book"}]}})
     assert reading.status_code == 200, reading.text
-    assert "identity_number" not in reading.json()["details"]
+    assert reading.json()["details"]["identity_number"] == "১০০০০০০০০০"
     assert reading.json()["details"]["directory_sharing"] is True
     revoked = c.put("/api/v1/self/profile", json={"expected_version": 3, "details": {**details, "directory_sharing": False}})
     assert revoked.status_code == 200
@@ -324,11 +325,11 @@ def test_name_only_profile_saves_and_legacy_identity_is_not_returned(context):
         details=unpack(profile.details_encrypted)
         details.update(identity_type='NID',identity_number='1000000000')
         profile.details_encrypted=pack(details);db.commit()
-    assert 'identity_number' not in c.get('/api/v1/self/profile').text
+    assert 'identity_number' in c.get('/api/v1/self/profile').text
     reading=c.put('/api/v1/self/profile',json={'expected_version':1,'section':'reading','details':{'consent':True}})
     assert reading.status_code==200,reading.text
     with h['session_factory']() as db:
-        assert 'identity_number' not in unpack(db.get(PersonalProfile,w['editor'].id).details_encrypted)
+        assert 'identity_number' in unpack(db.get(PersonalProfile,w['editor'].id).details_encrypted)
 
 
 def test_daily_salah_limit_is_enforced_on_the_server(context):

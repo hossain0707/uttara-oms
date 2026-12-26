@@ -6,7 +6,7 @@ from ..auth import Actor, current_actor
 from ..database import get_db
 from ..models import AppUser, AuditLog, Member, PersonalProfile
 from ..policies import is_thana_admin, personal_nodes
-from ..security import normalize_phone, phone_digest
+from ..security import decrypt, normalize_phone, phone_digest
 from .members import view
 from .personal import unpack
 
@@ -73,7 +73,8 @@ def directory(q: str = Query(default="", max_length=120), category: str | None =
                          "occupation": details.get("occupation", ""), "position": details.get("position", ""),
                          "category": details.get("category", ""), "status": state, "org_node_id": "",
                          "joined_on": None, "version": 0, "self_reported": True,
-                         "photo": details.get("photo", "") if details.get("directory_sharing") or profile.user_id == actor.id else ""})
+                         "photo": details.get("photo", "") if details.get("directory_sharing") or profile.user_id == actor.id else "",
+                         **({"email": account.email, "phone": details.get("phone", ""), "current_address": details.get("current_address", ""), "permanent_address": details.get("permanent_address", ""), "nid_number": details.get("identity_number", ""), "identity_type": details.get("identity_type", ""), "profile_photo": details.get("photo", "")} if global_access else {})})
     results = profiles
     for member in members:
         if (category and member.category != category) or (status and member.status != status):
@@ -82,7 +83,15 @@ def directory(q: str = Query(default="", max_length=120), category: str | None =
         if not matches(terms, member.full_name, member.member_number, details.get("full_name")) and not (phone and member.phone_digest == phone):
             continue
         photo = details.get("photo", "") if details.get("directory_sharing") or (profile and profile.user_id == actor.id) else ""
-        results.append({**view(member, photo), "source": "MEMBER", "self_reported": False})
+        item = {**view(member, photo), "source": "MEMBER", "self_reported": False}
+        if global_access:
+            item.update({"email": db.get(AppUser, profile.user_id).email if profile else "",
+                         "current_address": details.get("current_address", decrypt(member.address_encrypted)),
+                         "permanent_address": details.get("permanent_address", ""),
+                         "nid_number": details.get("identity_number", ""),
+                         "identity_type": details.get("identity_type", ""),
+                         "profile_photo": details.get("photo", "")})
+        results.append(item)
     results.sort(key=lambda item: (name_key(item["full_name"]), item["source"], item["id"]))
     page = results[offset:offset + limit]
     db.add(AuditLog(actor_id=actor.id, action="UNIFIED_DIRECTORY_READ", target_id="directory", detail=f"offset={offset};limit={limit};returned={len(page)}"))
