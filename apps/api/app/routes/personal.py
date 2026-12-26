@@ -95,7 +95,7 @@ class ProfileData(InputModel):
                 raw = base64.b64decode(self.photo.split(",", 1)[1], validate=True)
                 if len(raw) > 110000:
                     raise ValueError("Profile photo is too large")
-                with Image.open(BytesIO(raw)) as image:
+                with Image.open(BytesIO(raw), formats=["JPEG"]) as image:
                     if image.format != "JPEG" or not (1 <= image.width <= 512 and 1 <= image.height <= 512):
                         raise ValueError("Profile photo must be a JPEG up to 512 pixels")
                     image.load()
