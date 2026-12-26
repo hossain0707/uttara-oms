@@ -21,7 +21,7 @@ function fixture(owner=true){
  });
 }
 it('lets the owner apply an exception directly after explicit confirmation',async()=>{
- fixture();render(<MasterSecurity/>);await screen.findByText('All registered accounts');
+ fixture();render(<MasterSecurity/>);await screen.findByText('Accounts by role');
  fireEvent.click((await screen.findAllByRole('button',{name:'Manage account'}))[1]);
  fireEvent.change(screen.getByLabelText('Reason'),{target:{value:'Phone replacement'}});
  fireEvent.click(screen.getByRole('button',{name:'Apply exception directly'}));
@@ -31,7 +31,7 @@ it('lets the owner apply an exception directly after explicit confirmation',asyn
  await waitFor(()=>expect(api).toHaveBeenCalledWith('/master/exceptions',expect.objectContaining({method:'POST',body:expect.stringContaining('"user_id":"target"')})));
 });
 it('requires the exact email before irreversible workspace deletion and permits cancellation',async()=>{
- fixture();render(<MasterSecurity/>);await screen.findByText('All registered accounts');
+ fixture();render(<MasterSecurity/>);await screen.findByText('Accounts by role');
  fireEvent.click((await screen.findAllByRole('button',{name:'Manage account'}))[1]);
  fireEvent.click(screen.getByRole('button',{name:'Delete workspace data'}));
  const dialog=await screen.findByRole('dialog');expect(dialog.textContent).toContain('Supabase login identity are retained');
@@ -51,7 +51,7 @@ it('searches and pages owner accounts beyond the legacy 500-row window',async()=
 });
 it('shows independent review to ordinary admins without owner management controls',async()=>{
  fixture(false);render(<MasterSecurity reviewsOnly/>);fireEvent.click(await screen.findByRole('button',{name:'Approve'}));
- expect(screen.queryByText('All registered accounts')).toBeNull();expect(screen.getByRole('dialog')).toBeTruthy();
+ expect(screen.queryByText('Accounts by role')).toBeNull();expect(screen.getByRole('dialog')).toBeTruthy();
  expect(vi.mocked(api).mock.calls.some(([p])=>p==='/master/exceptions/req/decision')).toBe(false);
  fireEvent.click(screen.getByRole('button',{name:'Confirm approval'}));
  await waitFor(()=>expect(api).toHaveBeenCalledWith('/master/exceptions/req/decision',expect.objectContaining({method:'POST',body:'{"approve":true}'})));
