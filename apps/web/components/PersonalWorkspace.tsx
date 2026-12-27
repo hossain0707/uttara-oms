@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Menu, X, UserRound, NotebookPen, BarChart3, BookOpen, ShieldCheck, ChevronDown, ChevronRight, RefreshCw, Droplet, LogOut } from "lucide-react";
+import { Menu, X, UserRound, NotebookPen, BarChart3, BookOpen, ShieldCheck, ChevronDown, ChevronRight, RefreshCw, Droplet, LogOut, House } from "lucide-react";
 import SearchSelect from './SearchSelect';
 import AddressFields from './AddressFields';
 import catalogs from '@/data/catalogs.json';
@@ -90,6 +90,7 @@ export default function PersonalWorkspace() {
   useEffect(()=>{let active=true;authClient().auth.getSession().then(({data})=>{if(active)setAccountEmail(data.session?.user?.email||"");}).catch(()=>{});return()=>{active=false;};},[]);
   async function drawerSignOut(){try{const {error}=await authClient().auth.signOut();if(error)throw error;window.location.assign("/");}catch{setNotice("Could not sign out. Please try again.");closeMenu();}}
   const [bloodRequest,setBloodRequest]=useState(false);
+  const [bloodRequestAction,setBloodRequestAction]=useState(0);
   const [reportSection,setReportSection]=useState("daily");
   const [reportsExpanded,setReportsExpanded]=useState(true);
   const [menuOpen,setMenuOpen]=useState(false);
@@ -331,7 +332,7 @@ export default function PersonalWorkspace() {
         onTouchEnd={event=>{const start=touchStart.current,touch=event.changedTouches[0];touchStart.current=null;if(start&&touch&&start.x-touch.clientX>72&&Math.abs(start.y-touch.clientY)<48)closeMenu();}}
         onTouchCancel={()=>{touchStart.current=null;}}>
         <div className="workspace-drawer-header"><div className="workspace-drawer-brand"><BrandLogo/><h2 id="workspace-menu-title">Jamat Uttara Model</h2></div><button type="button" className="workspace-drawer-close" aria-label="Close workspace menu" onClick={closeMenu}><span aria-hidden="true"><BrandLogo/></span></button></div>
-        <nav className="workspace-side-menu" aria-label="Workspace sections"><span className="workspace-nav-caption">Personal workspace</span><button type="button" aria-current={tab==="home"?"page":undefined} onClick={()=>navigateMobile("home")}><UserRound size={20}/><span>Home</span></button>
+        <nav className="workspace-side-menu" aria-label="Workspace sections"><span className="workspace-nav-caption">Personal workspace</span><button type="button" aria-current={tab==="home"?"page":undefined} onClick={()=>navigateMobile("home")}><House size={20}/><span>Home</span></button>
           <button type="button" aria-current={tab==="profile"?"page":undefined} onClick={()=>navigateMobile("profile")}><UserRound size={20}/><span>My profile</span></button>
           <button type="button" className={tab==="reports"?"workspace-reports-active":undefined} aria-expanded={reportsExpanded} aria-controls="workspace-report-menu" onClick={()=>setReportsExpanded(v=>!v)}><NotebookPen size={20}/><span>Reports</span>{reportsExpanded?<ChevronDown size={18}/>:<ChevronRight size={18}/>}</button>
           <div id="workspace-report-menu" className="workspace-submenu" hidden={!reportsExpanded}>
@@ -364,8 +365,8 @@ export default function PersonalWorkspace() {
           </button>
         ))}
       </div>
-      {profile&&<WorkspaceHome activeTab={tab} name={profile.details.full_name||""} photo={profile.details.photo} reports={reports} goals={profile.goals} onNavigate={navigateMobile} onRequestBlood={()=>{navigateMobile("blood");setBloodRequest(true);}}/>}
-      {tab === "blood" && <BloodBank initialView={bloodRequest?"create":"home"} onProfile={()=>{setTab("profile");setEditingProfile(true);}}/>}
+      {profile&&<WorkspaceHome activeTab={tab} name={profile.details.full_name||""} photo={profile.details.photo} reports={reports} goals={profile.goals} onNavigate={navigateMobile} onRequestBlood={()=>{navigateMobile("blood");setBloodRequest(true);setBloodRequestAction(n=>n+1);}}/>}
+      {tab === "blood" && <BloodBank requestAction={bloodRequestAction} initialView={bloodRequest?"create":"home"} onProfile={()=>{setTab("profile");setEditingProfile(true);}}/>}
       {tab === "library" && <Library books={details.books} canAdd={!!profile?.details.consent && !busy} onAdd={book=>setDetails(d=>({...d,books:[...d.books,book]}))} onManage={()=>setTab("targets")} />}
       {notice && (
         <div className={notice.includes("saved.") ? "success-msg" : "alert"} role="status">
