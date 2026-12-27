@@ -39,3 +39,11 @@ it('creates a private task and marks it complete using its current version',asyn
  fireEvent.click(screen.getByRole('button',{name:'Mark complete'}));
  await waitFor(()=>expect(api).toHaveBeenCalledWith('/community/tasks/synthetic',expect.objectContaining({method:'PATCH',body:JSON.stringify({expected_version:1,completed:true,archived:false})})));
 });
+
+it('keeps the same provider Hijri date when switching the homepage to Bangla',async()=>{
+ const timings=Object.fromEntries(['Fajr','Dhuhr','Asr','Maghrib','Isha'].map((n,i)=>[n,`2026-12-28T${String(5+i*3).padStart(2,'0')}:19:00+06:00`]));
+ vi.stubGlobal('fetch',vi.fn(async()=>({ok:true,json:async()=>({code:200,data:{timings,date:{hijri:{day:'19',month:{en:'Rajab',number:7},year:'1448'}}}})})));
+ const {rerender}=render(<PrayerCard language="en"/>);await screen.findByText('19 Rajab 1448 H');
+ rerender(<PrayerCard language="bn"/>);expect(screen.getByText('১৯ রজব ১৪৪৮ হিজরি')).toBeTruthy();
+ expect(screen.getByText(/^গণনাকৃত সময়সূচি/)).toBeTruthy();expect(screen.queryByText(/Confirm with your mosque/)).toBeNull();
+});

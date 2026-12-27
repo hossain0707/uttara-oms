@@ -4,7 +4,7 @@ import {ArrowLeft,ChevronLeft,ChevronRight,CalendarDays,Info} from 'lucide-react
 import {calendarMonth,calendarParts,dateKey,banglaDate,hijriDate,occasions,holidays2027,holidaySource,type CalendarMode} from '@/lib/calendars';
 import {reportToday} from '@/lib/report-book';
 export default function CalendarView({onClose,preferenceKey,language='en'}:{onClose:()=>void;preferenceKey:string;language?:'en'|'bn'}){
- const bn=language==='bn',text=(en:string,b:string)=>bn?b:en,num=(n:number)=>new Intl.NumberFormat(bn?'bn-BD':'en').format(n);
+ const bn=language==='bn',text=(en:string,b:string)=>bn?b:en,num=(n:number)=>new Intl.NumberFormat(bn?'bn-BD':'en',{useGrouping:false}).format(n);
  const [mode,setMode]=useState<CalendarMode>('islamic'),[anchor,setAnchor]=useState(()=>new Date(reportToday()+'T12:00:00Z')),[selected,setSelected]=useState(reportToday()),[tab,setTab]=useState('calendar'),[adjust,setAdjust]=useState(0),[ready,setReady]=useState(false);
  useEffect(()=>{try{const x=JSON.parse(localStorage.getItem(preferenceKey)||'null');if(['islamic','bangla','english'].includes(x?.mode))setMode(x.mode);if([-2,-1,0,1,2].includes(x?.adjust))setAdjust(x.adjust);}catch{}setReady(true);},[preferenceKey]);
  useEffect(()=>{if(ready)try{localStorage.setItem(preferenceKey,JSON.stringify({mode,adjust}));}catch{}},[mode,adjust,ready,preferenceKey]);
