@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Menu, X, UserRound, NotebookPen, BarChart3, BookOpen, ShieldCheck, ChevronDown, ChevronRight, RefreshCw, Droplet, LogOut, House } from "lucide-react";
+import { X, UserRound, NotebookPen, BarChart3, BookOpen, ShieldCheck, ChevronDown, ChevronRight, RefreshCw, Droplet, LogOut, House } from "lucide-react";
 import SearchSelect from './SearchSelect';
 import AddressFields from './AddressFields';
 import catalogs from '@/data/catalogs.json';
@@ -94,6 +94,7 @@ export default function PersonalWorkspace() {
   const [reportSection,setReportSection]=useState("daily");
   const [reportsExpanded,setReportsExpanded]=useState(true);
   const [menuOpen,setMenuOpen]=useState(false);
+  const [homeReset,setHomeReset]=useState(0);
   const menuRef=useRef<HTMLDialogElement>(null);
   const toolbarRef=useRef<HTMLDivElement>(null);
   const menuTriggerRef=useRef<HTMLButtonElement>(null);
@@ -109,6 +110,7 @@ export default function PersonalWorkspace() {
     setMenuOpen(true);
   }
   function navigateMobile(nextTab:string,section?:string) {
+    if(nextTab==="home")setHomeReset(n=>n+1);
     setBloodRequest(false);
     if(nextTab==="edit-profile"){setEditingProfile(true);setTab("profile");}else setTab(nextTab);
     if(section) setReportSection(section);
@@ -321,7 +323,6 @@ export default function PersonalWorkspace() {
         require a separately approved role.
       </p>
       <div className={"workspace-mobile-toolbar "+(tab==="home"?"workspace-home-toolbar":"")} ref={toolbarRef}>
-        <button type="button" className="workspace-menu-toggle" ref={menuTriggerRef} aria-label="Open workspace menu" aria-expanded={menuOpen} aria-controls="workspace-menu" onClick={openMenu}><Menu size={24}/></button>
         <div className="workspace-current-section">{tab==="home"?<div className="workspace-home-brand"><BrandLogo/><strong>Jamat Uttara Model</strong></div>:<strong>{tab==="reports"?(reportSections.find(([key])=>key===reportSection)?.[1]||"Reports"):sectionLabels[tab]}</strong>}</div>
         <button type="button" className="workspace-refresh" aria-label="Reload saved data" title="Reload saved data" disabled={busy} onClick={reloadSaved}><RefreshCw size={19}/><span>Reload saved data</span></button>
       </div>
@@ -365,7 +366,7 @@ export default function PersonalWorkspace() {
           </button>
         ))}
       </div>
-      {profile&&<WorkspaceHome activeTab={tab} name={profile.details.full_name||""} photo={profile.details.photo} reports={reports} goals={profile.goals} onNavigate={navigateMobile} onRequestBlood={()=>{navigateMobile("blood");setBloodRequest(true);setBloodRequestAction(n=>n+1);}}/>}
+      {profile&&<WorkspaceHome homeReset={homeReset} onMenu={openMenu} menuOpen={menuOpen} menuTriggerRef={menuTriggerRef} activeTab={tab} name={profile.details.full_name||""} photo={profile.details.photo} reports={reports} goals={profile.goals} onNavigate={navigateMobile} onRequestBlood={()=>{navigateMobile("blood");setBloodRequest(true);setBloodRequestAction(n=>n+1);}}/>}
       {tab === "blood" && <BloodBank requestAction={bloodRequest?bloodRequestAction:0} initialView={bloodRequest?"create":"home"} onProfile={()=>{setTab("profile");setEditingProfile(true);}}/>}
       {tab === "library" && <Library books={details.books} canAdd={!!profile?.details.consent && !busy} onAdd={book=>setDetails(d=>({...d,books:[...d.books,book]}))} onManage={()=>setTab("targets")} />}
       {notice && (

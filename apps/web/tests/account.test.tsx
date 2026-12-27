@@ -16,7 +16,7 @@ it("automatically registers a Google account and shows the personal workspace wi
     .mockResolvedValueOnce({registered:true})
     .mockResolvedValueOnce({id:"synthetic",email:"normal@example.invalid",roles:[],mfa:false})
     .mockResolvedValueOnce({version:0,details:{},goals:[],reviewer_assigned:false})
-    .mockResolvedValueOnce({items:[]}).mockResolvedValueOnce({items:[]}).mockResolvedValueOnce({items:[]});
+    .mockResolvedValueOnce({items:[]}).mockResolvedValueOnce({items:[]}).mockResolvedValueOnce({items:[]}).mockResolvedValue({items:[],can_manage:false});
   render(<Shell title="Dashboard" subtitle="Workspace"><p>Private workspace records</p></Shell>);
   await screen.findByRole("heading",{name:"My workspace"});
   expect((await screen.findByRole("tab",{name:"Home"})).getAttribute("aria-selected")).toBe("true");
