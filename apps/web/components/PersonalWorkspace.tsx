@@ -320,7 +320,7 @@ export default function PersonalWorkspace() {
         <div className="workspace-current-section"><strong>{tab==="reports"?(reportSections.find(([key])=>key===reportSection)?.[1]||"Reports"):sectionLabels[tab]}</strong></div>
         <button type="button" className="workspace-refresh" aria-label="Reload saved data" title="Reload saved data" disabled={busy} onClick={reloadSaved}><RefreshCw size={19}/><span>Reload saved data</span></button>
       </div>
-      <dialog id="workspace-menu" ref={menuRef} className="workspace-drawer" aria-labelledby="workspace-menu-title"
+      <dialog id="workspace-menu" tabIndex={-1} autoFocus ref={menuRef} className="workspace-drawer" aria-labelledby="workspace-menu-title"
         onClose={()=>{setMenuOpen(false);if(window.matchMedia("(max-width: 600px)").matches)menuTriggerRef.current?.focus({preventScroll:true});}}
         onClick={event=>{if(event.target===event.currentTarget){const bounds=event.currentTarget.getBoundingClientRect();if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)closeMenu();}}}
         onTouchStart={event=>{const touch=event.touches[0];touchStart.current=touch?{x:touch.clientX,y:touch.clientY}:null;}}
