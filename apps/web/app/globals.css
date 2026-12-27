@@ -301,3 +301,11 @@ input[type=checkbox]{accent-color:#227e61;width:18px;height:18px;flex-shrink:0}
  .workspace-home-brand .brand-emblem{width:28px;height:34px}
  .workspace-current-section .workspace-home-brand strong{font-size:14px;line-height:1.3}
 }
+
+@media(max-width:600px){
+ .workspace-home-toolbar{background:#103f32;border-color:#103f32;padding:12px 14px}
+ .workspace-home-toolbar .workspace-current-section strong{color:#fff}
+ .personal-workspace .workspace-home-toolbar button{background:transparent;border-color:#ffffff30;color:white}
+ .personal-workspace .workspace-home-toolbar .workspace-menu-toggle{background:transparent;border-color:transparent}
+ body:has(.workspace-bottom-nav)>aside[aria-label="Install mobile app"]{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+}
