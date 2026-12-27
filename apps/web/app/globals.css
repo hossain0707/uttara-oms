@@ -215,5 +215,7 @@ input[type=checkbox]{accent-color:#227e61;width:18px;height:18px;flex-shrink:0}
  .workspace-drawer-header .workspace-drawer-close .brand-emblem{width:42px;height:50px;object-fit:contain;background:transparent;border:0;border-radius:0;padding:0;display:block}
  .personal-workspace .workspace-drawer-header .workspace-drawer-close{width:46px;height:54px;min-height:54px;padding:2px!important;background:transparent!important;border:0!important;border-radius:8px;flex-shrink:0}
  .workspace-drawer-close>span{display:block}
- .workspace-drawer-close:focus-visible{outline:3px solid #d7eadb;outline-offset:3px}
+ .workspace-drawer:focus{outline:none}
+ .workspace-drawer-close:focus:not(:focus-visible){outline:none;box-shadow:none}
+ .workspace-drawer-close:focus-visible{outline:2px solid #d7eadb;outline-offset:3px}
 }
