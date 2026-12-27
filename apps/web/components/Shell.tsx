@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { LayoutDashboard, Users, GitBranch, ShieldCheck, FileBarChart2, LogOut, Menu, ShieldAlert, UserCog, BookOpen } from "lucide-react";
-import { api, type Identity } from "@/lib/api";
+import { api, ApiError, ConnectionError, type Identity } from "@/lib/api";
 import MfaChallenge from "./MfaChallenge";
 import BrandLogo from "./BrandLogo";
 import AuthScreen from "./AuthScreen";
@@ -28,6 +28,8 @@ export default function Shell({ title, subtitle, children }: {title: string; sub
   const [identity, setIdentity] = useState<Identity | null>(null);
   const [pending, setPending] = useState(true);
   const [issue, setIssue] = useState("");
+  const [retry,setRetry]=useState(0);
+  const [connectionIssue,setConnectionIssue]=useState(false);
   const [mobile, setMobile] = useState(false);
   useEffect(() => {
     let active = true;
@@ -39,12 +41,26 @@ export default function Shell({ title, subtitle, children }: {title: string; sub
         if (!active) return;
         const requestGeneration = ++generation;
         setPending(true);
+        setConnectionIssue(false);
         setSession(signedIn);
         setIdentity(null);
         if (signedIn) {
           try {
             let me: Identity;
-            try {me=await api<Identity>("/me");}
+            try {
+              let loaded: Identity | undefined;
+              for(let attempt=0;attempt<4;attempt++){
+                if(!active||requestGeneration!==generation)return;
+                try { loaded=await api<Identity>("/me"); break; }
+                catch(err){
+                  const temporary=err instanceof ConnectionError||(err instanceof ApiError&&[429,502,503,504].includes(err.status));
+                  if(!temporary||attempt===3)throw err;
+                  await new Promise(resolve=>setTimeout(resolve,[2000,5000,10000][attempt]));
+                }
+              }
+              if(!loaded)throw new ConnectionError();
+              me=loaded;
+            }
             catch (error) {
               if (!(error instanceof Error)||error.message!=="Account has not been approved for OMS") throw error;
               await api("/account/register", {method:"POST"});
@@ -52,7 +68,7 @@ export default function Shell({ title, subtitle, children }: {title: string; sub
             }
             if (active && requestGeneration === generation) {setIdentity(me); setIssue("");}
           }
-          catch (err) {if (active && requestGeneration === generation) setIssue(err instanceof Error ? err.message : "Access denied");}
+          catch (err) {if (active && requestGeneration === generation) {setIssue(err instanceof Error ? err.message : "Access denied");setConnectionIssue(err instanceof ConnectionError||(err instanceof ApiError&&[429,502,503,504].includes(err.status)));}}
         }
         if (active && requestGeneration === generation) setPending(false);
       };
@@ -67,16 +83,17 @@ export default function Shell({ title, subtitle, children }: {title: string; sub
       unsubscribe = () => data.subscription.unsubscribe();
     } catch (err) { setIssue(String(err)); setPending(false); }
     return () => {active = false; unsubscribe?.();};
-  }, []);
+  }, [retry]);
   const signOut = async () => {await authClient().auth.signOut(); setIdentity(null); setSession(false);};
   if (pending) return <div className="center-screen"><div className="loading-logo"><BrandLogo className="loading-emblem"/></div><p>Verifying secure session…</p></div>;
   if (!session && !identity) return <AuthScreen/>;
   if (!identity) return <div className="center-screen"><div className="auth-card">
     <div className="auth-brand"><BrandLogo/><span>Jamat Uttara <b>Model</b></span></div>
-    <h1>{issue==="Administrator MFA required"?"Leader verification":"Access needs approval"}</h1>
-    <p>{issue==="Administrator MFA required"?"Your account is signed in. Complete authenticator verification to continue.":"Your account could not be opened. Check the message below or contact your administrator."}</p>
+    <h1>{issue==="Administrator MFA required"?"Leader verification":connectionIssue?"Connection temporarily unavailable":"Access needs approval"}</h1>
+    <p>{issue==="Administrator MFA required"?"Your account is signed in. Complete authenticator verification to continue.":connectionIssue?"Your session is signed in, but the server could not be reached. Retry to reconnect.":"Your account could not be opened. Check the message below or contact your administrator."}</p>
     {issue && <div className="alert"><ShieldAlert size={17}/>{issue}</div>}
     {issue==="Administrator MFA required"&&<MfaChallenge/>}
+    {connectionIssue&&<button className="primary-btn wide" onClick={()=>setRetry(n=>n+1)}>Retry connection</button>}
     <button className="primary-btn wide" onClick={signOut}>Sign out</button>
     <span className="quiet">Sensitive information · Authorized access only</span>
   </div></div>;
