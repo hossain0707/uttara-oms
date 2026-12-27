@@ -1,0 +1,2 @@
+# iPhone and iPad installation
+Open https://uttara-oms.pages.dev in Safari. Share → Add to Home Screen. Enable Open as Web App if offered, then Add. Apple icon: apps/web/public/brand/icon-180.png. No IPA or App Store release is produced. Device testing is required.
