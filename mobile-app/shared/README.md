@@ -1,0 +1,2 @@
+# Shared PWA
+The production PWA is served by apps/web. Manifest: apps/web/public/manifest.webmanifest. Worker: apps/web/public/sw.js. Install controls: apps/web/components/PwaControls.tsx. Uses the existing backend and authorization. Only the public offline message is cached; no authenticated API responses or personal data are cached by the worker. Website releases load from the network; no APK reinstall. Test install, login, admin MFA, report saving, export and upgrades on real Android and iOS devices before broad rollout.
