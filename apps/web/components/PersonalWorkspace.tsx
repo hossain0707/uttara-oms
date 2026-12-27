@@ -102,6 +102,7 @@ export default function PersonalWorkspace() {
     const dialog=menuRef.current;
     if(!dialog || dialog.open) return;
     dialog.showModal();
+    dialog.focus({preventScroll:true});
     setMenuOpen(true);
   }
   function navigateMobile(nextTab:string,section?:string) {
