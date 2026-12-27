@@ -182,3 +182,29 @@ input[type=checkbox]{accent-color:#227e61;width:18px;height:18px;flex-shrink:0}
  .workspace-selected-content input,.workspace-selected-content select,.workspace-selected-content textarea{box-sizing:border-box;min-width:0;max-width:100%}
  .workspace-selected-content .report-date input,.workspace-selected-content .report-book-toolbar input{width:100%}
 }
+
+/* Approved forest, mint and ivory mobile drawer. */
+@media(max-width:600px){
+ .workspace-drawer[open]{background:#f8faf9;color:#173f30}
+ .workspace-drawer-header{background:#103f32;padding:22px 18px}
+ .workspace-drawer-brand .brand-emblem{background:white;border-radius:10px}
+ .workspace-drawer-header .workspace-drawer-brand h2{font-weight:650;line-height:1.4;font-size:17px}
+ .personal-workspace .workspace-drawer-close{color:#fff!important;background:#ffffff12!important;border:1px solid #ffffff40!important;display:grid!important;place-items:center}
+ .workspace-close-mark{font-family:Arial,sans-serif;font-size:30px;line-height:1;color:#fff;display:block}
+ .workspace-nav-caption{font-size:10px;font-weight:650;text-transform:uppercase;letter-spacing:1.3px;color:#72877a;padding:6px 12px 9px}
+ .workspace-side-menu{gap:5px;padding:18px 12px}
+ .personal-workspace .workspace-side-menu button{color:#365746;min-height:49px;font-size:14px;gap:13px;border-radius:11px;padding:12px 14px!important}
+ .personal-workspace .workspace-side-menu button[aria-current=page]{background:#ddede4;color:#164b36;box-shadow:inset 3px 0 #227e61}
+ .personal-workspace .workspace-side-menu button.workspace-reports-active{background:#edf4ef;color:#215c40}
+ .workspace-submenu{margin-left:24px;border-left-color:#d3e3d9}
+ .workspace-community{display:grid;gap:5px;border-top:1px solid #dfe8e2;margin-top:14px;padding-top:14px}
+ .personal-workspace .workspace-side-menu .workspace-blood-link>svg{color:#b83b42;background:#fce8e8;border-radius:9px;padding:7px;width:34px;height:34px}
+ .workspace-drawer-account{background:#f8faf9;border-top:1px solid #dfe8e2;padding:18px 18px max(22px,env(safe-area-inset-bottom))}
+ .workspace-account-identity{display:flex;align-items:center;gap:12px;min-width:0}
+ .workspace-account-avatar{width:44px;height:44px;border-radius:50%;background:#ddede4;color:#215c40;flex-shrink:0;display:grid;place-items:center;overflow:hidden}
+ .workspace-account-avatar img{width:100%;height:100%;object-fit:cover}
+ .workspace-account-identity>div:last-child{min-width:0;display:grid;gap:3px}
+ .workspace-account-identity strong{font-size:14px;color:#173f30;overflow-wrap:anywhere}
+ .workspace-account-identity span{font-size:11px;color:#72877a;overflow-wrap:anywhere}
+ .personal-workspace .workspace-drawer-account button{background:#fff;border-color:#d2e0d6;color:#215c40;font-weight:650;border-radius:11px}
+}
