@@ -150,6 +150,7 @@ export default function PersonalWorkspace() {
     [notes, setNotes] = useState("");
   const [reflection,setReflection]=useState<Reflections>({achievements:"",incomplete_work:"",next_plan:""});
   const ownDailySave=useRef(false);
+  const currentReportMonth=useRef(month);currentReportMonth.current=month;
   const [dayClock,setDayClock]=useState(today());
   useEffect(()=>{let timer:ReturnType<typeof setTimeout>;const tick=()=>{setDayClock(today());const midnight=new Date(today()+"T00:00:00+06:00").getTime()+86400000;timer=setTimeout(tick,Math.max(100,midnight-Date.now()+20));};tick();const visible=()=>{if(!document.hidden){clearTimeout(timer);tick();}};document.addEventListener("visibilitychange",visible);return()=>{clearTimeout(timer);document.removeEventListener("visibilitychange",visible);};},[]);
   const [entryDirty, setEntryDirty] = useState(false);
@@ -277,7 +278,7 @@ export default function PersonalWorkspace() {
     });
   }
   const dailyEditable=editable&&day===dayClock;
-  const dailySave=useDailyAutosave({active:tab==="reports",editable:dailyEditable,consent,profileConsented:!!profile?.details.consent,dirty:entryDirty,day,values,notes,report:selected,onSaved:r=>{ownDailySave.current=true;setEntries(r.entries);setReports(old=>[r,...old.filter(x=>x.id!==r.id)]);},onClean:()=>setEntryDirty(false)});
+  const dailySave=useDailyAutosave({active:tab==="reports",editable:dailyEditable,consent,profileConsented:!!profile?.details.consent,dirty:entryDirty,day,values,notes,report:selected,onSaved:r=>{ownDailySave.current=true;if(currentReportMonth.current+"-01"===r.month)setEntries(r.entries);setReports(old=>[r,...old.filter(x=>x.id!==r.id)]);},onClean:()=>setEntryDirty(false)});
   function addDay(e:FormEvent){e.preventDefault();void dailySave.save(true);}
   function reloadSaved() {
     if(window.confirm("Reload saved workspace data? Unsaved edits will be discarded.")) {setNotice(""); void load();}

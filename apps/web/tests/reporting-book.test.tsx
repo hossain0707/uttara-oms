@@ -58,3 +58,17 @@ it('validates prayer limits, explicit no and unknown values',async()=>{
 it('opens the bottom Menu, navigates to history, and retains unsynced daily values',async()=>{
  const day=fixture('DRAFT');vi.stubGlobal('matchMedia',vi.fn(()=>({matches:true,addEventListener:vi.fn(),removeEventListener:vi.fn()})));await open();const drawer=document.getElementById('workspace-menu') as HTMLDialogElement;Object.defineProperty(drawer,'showModal',{value:()=>drawer.setAttribute('open','')});Object.defineProperty(drawer,'close',{value:()=>{drawer.removeAttribute('open');drawer.dispatchEvent(new Event('close'));}});const trigger=screen.getByRole('button',{name:'Open workspace menu'});fireEvent.change(screen.getByLabelText('Daily notes'),{target:{value:'Unsynced mobile note'}});fireEvent.click(trigger);expect(drawer.open).toBe(true);fireEvent.click(screen.getByRole('button',{name:'Daily history'}));expect(drawer.open).toBe(false);fireEvent.click(screen.getByRole('button',{name:'View '+day}));expect((screen.getByLabelText('Daily notes') as HTMLTextAreaElement).value).toBe('Unsynced mobile note');
 });
+it('retains newer typing while an older save is in flight, then saves the latest values',async()=>{
+ fixture();const original=vi.mocked(api).getMockImplementation()!;
+ let release!:(value:unknown)=>void;let pending:unknown;let first=true;
+ vi.mocked(api).mockImplementation(async(path,opts)=>{
+  if(path==='/self/reports/daily'&&first){first=false;pending=await original(path,opts);return new Promise(resolve=>{release=resolve;});}
+  return original(path,opts);
+ });
+ await open();consent();fireEvent.change(screen.getByLabelText('Daily notes'),{target:{value:'First version'}});
+ await waitFor(()=>expect(release).toBeTypeOf('function'),{timeout:2000});
+ fireEvent.change(screen.getByLabelText('Daily notes'),{target:{value:'Newer typing remains'}});release(pending);
+ await waitFor(()=>expect((screen.getByLabelText('Daily notes') as HTMLTextAreaElement).value).toBe('Newer typing remains'));
+ await waitFor(()=>expect(writes()).toHaveLength(2),{timeout:2000});
+ expect(JSON.parse(String(writes()[1][1]?.body))).toMatchObject({expected_version:1,entry:{notes:'Newer typing remains'}});
+});
