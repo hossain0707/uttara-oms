@@ -321,7 +321,7 @@ export default function PersonalWorkspace() {
       </p>
       <div className="workspace-mobile-toolbar" ref={toolbarRef}>
         <button type="button" className="workspace-menu-toggle" ref={menuTriggerRef} aria-label="Open workspace menu" aria-expanded={menuOpen} aria-controls="workspace-menu" onClick={openMenu}><Menu size={24}/></button>
-        <div className="workspace-current-section"><strong>{tab==="reports"?(reportSections.find(([key])=>key===reportSection)?.[1]||"Reports"):sectionLabels[tab]}</strong></div>
+        <div className="workspace-current-section">{tab==="home"?<div className="workspace-home-brand"><BrandLogo/><strong>Jamat Uttara Model</strong></div>:<strong>{tab==="reports"?(reportSections.find(([key])=>key===reportSection)?.[1]||"Reports"):sectionLabels[tab]}</strong>}</div>
         <button type="button" className="workspace-refresh" aria-label="Reload saved data" title="Reload saved data" disabled={busy} onClick={reloadSaved}><RefreshCw size={19}/><span>Reload saved data</span></button>
       </div>
       <dialog id="workspace-menu" tabIndex={-1} autoFocus ref={menuRef} className="workspace-drawer" aria-labelledby="workspace-menu-title"
