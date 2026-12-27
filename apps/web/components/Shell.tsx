@@ -98,7 +98,7 @@ export default function Shell({ title, subtitle, children }: {title: string; sub
     <span className="quiet">Sensitive information · Authorized access only</span>
   </div></div>;
   if (identity.roles.length===0) return <div className="personal-shell"><header className="personal-header"><BrandLogo/><strong>Jamat Uttara Model · My workspace</strong><span>{identity.email}</span><button onClick={()=>void signOut()}>Sign out</button></header><main className="content"><PersonalWorkspace/></main></div>;
-  return <div className="app-shell">
+  return <div className={"app-shell "+(/^\/my\/?$/.test(path)?"workspace-shell":"")}>
     <aside className={"sidebar " + (mobile ? "sidebar-open" : "")}>
       <Link className="sidebar-brand" href="/"><BrandLogo/><span>Jamat Uttara <b>Model</b><small>MANAGEMENT SYSTEM</small></span></Link>
       <div className="nav-caption">WORKSPACE</div>
