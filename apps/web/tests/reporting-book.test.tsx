@@ -65,7 +65,7 @@ it('opens and closes mobile navigation, preserves unsaved values, and reveals a 
   expect(trigger.getAttribute('aria-expanded')).toBe('true');
   fireEvent.click(screen.getByRole('navigation',{name:'Workspace sections'}).querySelector('button[aria-controls="workspace-report-menu"]')!);
   expect(document.getElementById('workspace-report-menu')?.hidden).toBe(true);
-  fireEvent.click(screen.getByRole('button',{name:'Reports'}));
+  fireEvent.click(screen.getByRole('navigation',{name:'Workspace sections'}).querySelector('button[aria-controls="workspace-report-menu"]')!);
   fireEvent.click(screen.getByRole('button',{name:'Daily report'}));
   expect(drawer.open).toBe(false);
   fireEvent.change(screen.getByLabelText('Daily notes'),{target:{value:'Unsaved mobile note'}});
