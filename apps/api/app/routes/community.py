@@ -23,6 +23,7 @@ def require_admin(actor):
 class Content(InputModel):
     title:str=Field(min_length=2,max_length=160)
     description:str=Field(default="",max_length=4000)
+    category:str=Field(default="",max_length=100)
     location:str=Field(default="",max_length=200)
     link:str=Field(default="",max_length=1000)
     @field_validator("link")
@@ -90,7 +91,7 @@ def management(actor:Actor=Depends(current_actor),db:Session=Depends(get_db)):
 def publish(body:Publication,actor:Actor=Depends(current_actor),db:Session=Depends(get_db)):
     require_admin(actor);lock_user(db,actor.id)
     if db.query(CommunityPost).filter(CommunityPost.creator_id==actor.id,CommunityPost.archived.is_(False)).count()>=200:raise HTTPException(429,"Archive older items before adding more")
-    row=CommunityPost(creator_id=actor.id,kind=body.kind,published=body.published,starts_at=body.starts_at,expires_at=body.expires_at,content_encrypted=pack({k:getattr(body,k) for k in ("title","description","location","link")}))
+    row=CommunityPost(creator_id=actor.id,kind=body.kind,published=body.published,starts_at=body.starts_at,expires_at=body.expires_at,content_encrypted=pack({k:getattr(body,k) for k in ("title","description","location","link","category")}))
     db.add(row);db.flush();audit(db,actor,"COMMUNITY_POST_CREATED",row.id);db.commit();return view(row)
 
 @router.put("/manage/{post_id}")
@@ -100,7 +101,7 @@ def update(post_id:UUID,body:PublicationUpdate,actor:Actor=Depends(current_actor
     if not row:raise HTTPException(404,"Publication not found")
     if row.version!=body.expected_version:raise HTTPException(409,"Publication changed; reload")
     row.kind=body.kind;row.published=body.published;row.archived=body.archived;row.starts_at=body.starts_at;row.expires_at=body.expires_at;row.version+=1
-    row.content_encrypted=pack({k:getattr(body,k) for k in ("title","description","location","link")})
+    row.content_encrypted=pack({k:getattr(body,k) for k in ("title","description","location","link","category")})
     audit(db,actor,"COMMUNITY_POST_UPDATED",row.id);db.commit();return view(row)
 
 @router.get("/tasks")
@@ -122,3 +123,51 @@ def change_task(task_id:UUID,body:TaskUpdate,actor:Actor=Depends(account_actor),
     if row.version!=body.expected_version:raise HTTPException(409,"Task changed; reload")
     row.completed=body.completed;row.archived=body.archived;row.version+=1
     audit(db,actor,"PERSONAL_TASK_UPDATED",row.id);db.commit();return view(row)
+
+AssistanceCategory=Literal['Medical assistance','Volunteer services','Food assistance','Educational support','Environmental services','Disaster relief','Employment support','General assistance']
+class AssistanceSave(InputModel):
+    category:AssistanceCategory
+    title:str=Field(min_length=2,max_length=160)
+    description:str=Field(min_length=5,max_length=2000)
+    phone:str=Field(min_length=6,max_length=40)
+    consent:Literal[True]
+    @field_validator('phone')
+    @classmethod
+    def phone_number(cls,value):
+        from ..security import normalize_phone
+        result=normalize_phone(value)
+        if not result:raise ValueError('A valid Bangladeshi contact number is required')
+        return result
+
+class AssistanceDecision(InputModel):
+    expected_version:int=Field(ge=1)
+    completed:bool
+    response:str=Field(min_length=2,max_length=2000)
+
+@router.get('/assistance')
+def own_assistance(actor:Actor=Depends(account_actor),db:Session=Depends(get_db)):
+    rows=db.query(CommunityPost).filter(CommunityPost.kind=='ASSISTANCE',CommunityPost.recipient_id==actor.id).order_by(CommunityPost.created_at.desc()).limit(100).all()
+    return {'items':[view(r) for r in rows]}
+
+@router.post('/assistance',status_code=201)
+def request_assistance(body:AssistanceSave,actor:Actor=Depends(account_actor),db:Session=Depends(get_db)):
+    lock_user(db,actor.id)
+    if db.query(CommunityPost).filter(CommunityPost.kind=='ASSISTANCE',CommunityPost.recipient_id==actor.id,CommunityPost.completed.is_(False)).count()>=10:raise HTTPException(429,'Please wait for your open requests to be reviewed')
+    row=CommunityPost(creator_id=actor.id,recipient_id=actor.id,kind='ASSISTANCE',content_encrypted=pack(body.model_dump(exclude={'consent'})))
+    db.add(row);db.flush();audit(db,actor,'ASSISTANCE_REQUESTED',row.id);db.commit();return view(row)
+
+@router.get('/assistance/manage')
+def assistance_queue(offset:int=Query(0,ge=0),actor:Actor=Depends(current_actor),db:Session=Depends(get_db)):
+    require_admin(actor)
+    rows=db.query(CommunityPost).filter(CommunityPost.kind=='ASSISTANCE').order_by(CommunityPost.completed,CommunityPost.created_at.desc()).offset(offset).limit(51).all()
+    audit(db,actor,'ASSISTANCE_QUEUE_READ',actor.id);db.commit()
+    return {'items':[view(r) for r in rows[:50]],'has_more':len(rows)>50}
+
+@router.patch('/assistance/{request_id}')
+def respond_assistance(request_id:UUID,body:AssistanceDecision,actor:Actor=Depends(current_actor),db:Session=Depends(get_db)):
+    require_admin(actor)
+    row=db.query(CommunityPost).filter(CommunityPost.id==request_id,CommunityPost.kind=='ASSISTANCE').with_for_update().one_or_none()
+    if not row:raise HTTPException(404,'Request not found')
+    if row.version!=body.expected_version:raise HTTPException(409,'Request changed; reload')
+    row.content_encrypted=pack({**unpack(row.content_encrypted),'response':body.response});row.completed=body.completed;row.version+=1
+    audit(db,actor,'ASSISTANCE_RESPONDED',row.id);db.commit();return view(row)

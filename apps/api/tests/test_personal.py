@@ -6,7 +6,9 @@ from uuid import UUID
 import pytest
 
 
-def test_private_reports_and_independent_review(context):
+def test_private_reports_and_independent_review(context,monkeypatch):
+    from datetime import date
+    monkeypatch.setattr("app.routes.personal.report_day",lambda:date.fromisoformat("2020-02-01"))
     c, h, w, unit, _ = context
     owner = w["editor"]
     body = {
@@ -73,6 +75,7 @@ def test_private_reports_and_independent_review(context):
     assert "details" not in assigned.json()
     assert c.get("/api/v1/reviews").json()["items"] == []
     h["actor"] = owner
+    monkeypatch.setattr("app.routes.personal.report_day",lambda:date(2020,2,2))
     submitted = c.put(
         "/api/v1/self/reports", json={**report, "expected_version": 1, "submit": True}
     )
@@ -222,7 +225,9 @@ def test_every_leader_requires_mfa(context, monkeypatch, role):
     assert c.get("/api/v1/me", headers=headers).status_code == 200
 
 
-def test_personal_exports_owner_only_and_spreadsheet_text(context):
+def test_personal_exports_owner_only_and_spreadsheet_text(context,monkeypatch):
+    from datetime import date
+    monkeypatch.setattr("app.routes.personal.report_day",lambda:date.fromisoformat("2020-02-01"))
     import zipfile
     from io import BytesIO
 
@@ -332,7 +337,9 @@ def test_name_only_profile_saves_and_legacy_identity_is_not_returned(context):
         assert 'identity_number' in unpack(db.get(PersonalProfile,w['editor'].id).details_encrypted)
 
 
-def test_daily_salah_limit_is_enforced_on_the_server(context):
+def test_daily_salah_limit_is_enforced_on_the_server(context,monkeypatch):
+    from datetime import date
+    monkeypatch.setattr("app.routes.personal.report_day",lambda:date.fromisoformat("2020-01-01"))
     c,h,w,unit,_=context
     assert c.put('/api/v1/self/profile',json={'expected_version':0,'details':{'full_name':'Synthetic Salah boundary','consent':True}}).status_code==200
     base={'month':'2020-01-01','expected_version':0,'consent':True,'entries':[{'day':'2020-01-01','prayers':6}]}
@@ -344,7 +351,9 @@ def test_daily_salah_limit_is_enforced_on_the_server(context):
         assert r.json()['entries'][0]['prayers']==value
 
 
-def test_extended_book_roundtrip_and_older_client_preservation(context):
+def test_extended_book_roundtrip_and_older_client_preservation(context,monkeypatch):
+    from datetime import date
+    monkeypatch.setattr("app.routes.personal.report_day",lambda:date.fromisoformat("2020-02-01"))
     c,h,w,_,_=context
     assert c.put('/api/v1/self/profile',json={'expected_version':0,'details':{'full_name':'Synthetic','consent':True}}).status_code==200
     entry={'day':'2020-02-01','prayers':5,'congregational_prayers':4,'quran_studied':True,'family_meeting':False,'social_work':None,'dawah_meetings':2,'worker_meetings':1,'member_meetings':0,'worker_contacts':3,'books_distributed':1,'donated_hours':1.25,'visits':2,'report_kept':True,'self_evaluation':False,'quran':7,'organization':90}

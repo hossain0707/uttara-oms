@@ -170,6 +170,25 @@ class Entry(InputModel):
         return self
 
 
+def report_day():
+    return datetime.now(ZoneInfo("Asia/Dhaka")).date()
+
+
+def ensure_daily_integrity(previous, entries):
+    old={e["day"]:{k:e.get(k,"" if k=="notes" else None) for k in Entry.model_fields} for e in previous}
+    new={e["day"]:Entry.model_validate(e).model_dump(mode="json") for e in entries}
+    cutoff=report_day().isoformat()
+    if any(old.get(day)!=new.get(day) for day in old.keys()|new.keys() if day<cutoff):
+        raise HTTPException(409,"Previous days are read-only after midnight Bangladesh time")
+
+
+class DailySave(InputModel):
+    entry: Entry
+    expected_version: int = Field(ge=0)
+    completed: bool = False
+    consent: Literal[True]
+
+
 class ReportSave(InputModel):
     month: date
     expected_version: int = Field(ge=0)
@@ -241,6 +260,8 @@ def report_view(row, profile):
         "status": row.status,
         "version": row.version,
         **content,
+        "server_day":report_day().isoformat(),
+        "daily_states":{e["day"]:{**content.get("daily_states",{}).get(e["day"],{}),"completed":e["day"]<report_day().isoformat() or content.get("daily_states",{}).get(e["day"],{}).get("completed",False),"locked":e["day"]<report_day().isoformat()} for e in entries},
         "totals": totals,
         "reported_days": reported_days,
         **{key: content.get(key, "") for key in REFLECTIONS},
@@ -348,6 +369,10 @@ def save_report(
     actor: Actor = Depends(account_actor),
     db: Session = Depends(get_db),
 ):
+    return persist_report(body,actor,db)
+
+
+def persist_report(body,actor,db,daily_mark=None):
     lock_user(db, actor.id)
     row = (
         db.query(PersonalReport)
@@ -380,6 +405,8 @@ def save_report(
         row = PersonalReport(user_id=actor.id, month=body.month, version=0)
         db.add(row)
     previous = unpack(row.content_encrypted) if row.content_encrypted else {}
+    if body.submit and any(e.day>=report_day() for e in body.entries):
+        raise HTTPException(422,"Submit for review after the final report day has ended")
     previous_days = {e['day']:e for e in previous.get('entries', [])}
     saved_entries=[]
     for entry in body.entries:
@@ -395,7 +422,13 @@ def save_report(
         except ValueError as exc:
             raise HTTPException(422, "Correct Salah totals or congregational Salah in the existing day before saving") from exc
         saved_entries.append(value)
+    ensure_daily_integrity(previous.get("entries",[]),saved_entries)
+    states=previous.get("daily_states",{})
+    if daily_mark:
+        day,completed=daily_mark
+        states[day]={"saved_at":datetime.now(timezone.utc).isoformat(),"completed":completed or states.get(day,{}).get("completed",False)}
     row.content_encrypted = pack({
+        "daily_states":states,
         "entries": saved_entries, "summary": body.summary,
         **{key:getattr(body,key) if key in body.model_fields_set else previous.get(key,"") for key in REFLECTIONS},
         "consent_version":"personal-report-v2", "goals":unpack(profile.goals_encrypted).get("items", []),
@@ -409,6 +442,20 @@ def save_report(
     audit(db, actor, "PERSONAL_REPORT_" + row.status, row.id)
     db.commit()
     return report_view(row, profile)
+
+
+@router.put("/self/reports/daily")
+def save_daily(body:DailySave,actor:Actor=Depends(account_actor),db:Session=Depends(get_db)):
+    lock_user(db,actor.id)
+    if body.entry.day!=report_day():
+        raise HTTPException(409,"Only today's report is editable (Bangladesh time)")
+    month=body.entry.day.replace(day=1)
+    row=db.query(PersonalReport).filter(PersonalReport.user_id==actor.id,PersonalReport.month==month).one_or_none()
+    content=unpack(row.content_encrypted) if row else {}
+    entries=[e for e in content.get("entries",[]) if e["day"]!=body.entry.day.isoformat()]
+    entries.append(body.entry.model_dump(mode="json"));entries.sort(key=lambda e:e["day"])
+    payload=ReportSave(month=month,expected_version=body.expected_version,entries=entries,summary=content.get("summary",""),consent=True,**{k:content.get(k,"") for k in REFLECTIONS})
+    return persist_report(payload,actor,db,(body.entry.day.isoformat(),body.completed))
 
 
 @router.get("/reviews")

@@ -392,7 +392,7 @@ def delete_workspace(user_id: UUID, body: DeleteWorkspace, actor: Actor = Depend
         report.status = "DRAFT"
         report.version += 1
     for task in db.query(CommunityPost).filter(CommunityPost.recipient_id == user.id).all():
-        task.content_encrypted = pack({"title": "Deleted task"})
+        task.content_encrypted = pack({"title": "Deleted private item"})
         task.archived = True
         task.version += 1
     user.active = False

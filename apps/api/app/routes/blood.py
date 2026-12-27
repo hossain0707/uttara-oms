@@ -109,3 +109,12 @@ def decide(request_id:UUID,body:Decision,actor:Actor=Depends(account_actor),db:S
     if body.status=="HIDDEN" and not admin:raise HTTPException(403,"Administrator required")
     if row.version!=body.expected_version:raise HTTPException(409,"Request changed; reload")
     row.status=body.status;row.version+=1;audit(db,actor,"BLOOD_REQUEST_"+body.status,row.id);db.commit();return view(row,actor)
+
+@router.get('/summary')
+def summary(actor:Actor=Depends(account_actor),db:Session=Depends(get_db)):
+    listed=0
+    for row in db.query(PersonalProfile).join(AppUser,AppUser.id==PersonalProfile.user_id).filter(AppUser.active.is_(True)).yield_per(100):
+        d=unpack(row.details_encrypted)
+        if d.get('donor_listed') and d.get('blood_group') and d.get('donor_availability')!='UNAVAILABLE':listed+=1
+    q=db.query(BloodRequest).join(AppUser,AppUser.id==BloodRequest.user_id).filter(AppUser.active.is_(True))
+    return {'listed_donors':listed,'open_requests':q.filter(BloodRequest.status=='OPEN',BloodRequest.needed_at>datetime.now(timezone.utc)).count(),'fulfilled_requests':q.filter(BloodRequest.status=='FULFILLED').count()}
