@@ -326,8 +326,8 @@ export default function PersonalWorkspace() {
         onTouchStart={event=>{const touch=event.touches[0];touchStart.current=touch?{x:touch.clientX,y:touch.clientY}:null;}}
         onTouchEnd={event=>{const start=touchStart.current,touch=event.changedTouches[0];touchStart.current=null;if(start&&touch&&start.x-touch.clientX>72&&Math.abs(start.y-touch.clientY)<48)closeMenu();}}
         onTouchCancel={()=>{touchStart.current=null;}}>
-        <div className="workspace-drawer-header"><div className="workspace-drawer-brand"><BrandLogo/><h2 id="workspace-menu-title">Jamat Uttara Model</h2></div><button type="button" className="workspace-drawer-close" aria-label="Close workspace menu" onClick={closeMenu}><X size={23}/></button></div>
-        <nav className="workspace-side-menu" aria-label="Workspace sections"><button type="button" aria-current={tab==="blood"?"page":undefined} onClick={()=>navigateMobile("blood")}><Droplet size={20}/><span>Blood Bank</span></button>
+        <div className="workspace-drawer-header"><div className="workspace-drawer-brand"><BrandLogo/><h2 id="workspace-menu-title">Jamat Uttara Model</h2></div><button type="button" className="workspace-drawer-close" aria-label="Close workspace menu" onClick={closeMenu}><span className="workspace-close-mark" aria-hidden="true">×</span></button></div>
+        <nav className="workspace-side-menu" aria-label="Workspace sections"><span className="workspace-nav-caption">Personal workspace</span>
           <button type="button" aria-current={tab==="profile"?"page":undefined} onClick={()=>navigateMobile("profile")}><UserRound size={20}/><span>My profile</span></button>
           <button type="button" className={tab==="reports"?"workspace-reports-active":undefined} aria-expanded={reportsExpanded} aria-controls="workspace-report-menu" onClick={()=>setReportsExpanded(v=>!v)}><NotebookPen size={20}/><span>Reports</span>{reportsExpanded?<ChevronDown size={18}/>:<ChevronRight size={18}/>}</button>
           <div id="workspace-report-menu" className="workspace-submenu" hidden={!reportsExpanded}>
@@ -336,7 +336,8 @@ export default function PersonalWorkspace() {
           <button type="button" aria-current={tab==="targets"?"page":undefined} onClick={()=>navigateMobile("targets")}><BarChart3 size={20}/><span>Targets &amp; books</span></button>
           <button type="button" aria-current={tab==="library"?"page":undefined} onClick={()=>navigateMobile("library")}><BookOpen size={20}/><span>Library &amp; syllabus</span></button>
           <button type="button" aria-current={tab==="access"?"page":undefined} onClick={()=>navigateMobile("access")}><ShieldCheck size={20}/><span>Request permissions</span></button>
-        </nav><div className="workspace-drawer-account"><span>{accountEmail}</span><button type="button" className="secondary-btn" onClick={()=>void drawerSignOut()}><LogOut size={18}/>Sign out</button></div>
+          <div className="workspace-community"><span className="workspace-nav-caption">Community services</span><button type="button" className="workspace-blood-link" aria-current={tab==="blood"?"page":undefined} onClick={()=>navigateMobile("blood")}><Droplet size={20}/><span>Blood Bank</span></button></div>
+        </nav><div className="workspace-drawer-account"><div className="workspace-account-identity"><div className="workspace-account-avatar">{profile?.details.photo?<img src={profile.details.photo} alt="" width={44} height={44}/>:<UserRound size={24}/>}</div><div><strong>{profile?.details.full_name||"My account"}</strong><span>{accountEmail}</span></div></div><button type="button" className="secondary-btn" onClick={()=>void drawerSignOut()}><LogOut size={18}/>Sign out</button></div>
       </dialog>
       <div className="mobile-workspace-layout"><div className="workspace-selected-content">
       <div className="personal-tabs" role="tablist" aria-label="My workspace">
