@@ -6,3 +6,30 @@
 .report-input-error{color:#93381c;background:#fff1e9;border:1px solid #e0b69e;border-radius:6px;padding:10px;font-size:.85rem;margin:10px 0}
 
 .report-check-field{display:flex;align-items:center;flex-wrap:wrap;gap:7px}.report-entry-table .report-check-field input{width:20px;min-width:20px;height:20px;accent-color:#194c35}.report-check-field small{font-size:.72rem}.personal-workspace .report-check-field button{padding:3px 6px;font-size:.7rem;background:transparent;color:#315940;border:1px solid #c5cfb8}.report-entry-table th small{display:block;color:#67745e;font-size:.7rem}.report-review{border-top:1px solid #d2d0b7;grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}.report-review>.report-page-title,.report-review>.report-review-note,.report-review>.report-consent,.report-review>.report-book-actions,.report-review>.report-page-footer,.report-review>.report-book-hint,.report-review>label,.report-review>textarea{grid-column:1/-1}.report-review-note{margin-top:20px}.report-ledger .table-wrap{overflow-x:auto}.report-ledger-table{min-width:2050px}@media(min-width:1750px){.report-book-spread{grid-template-columns:1.15fr 1fr 1fr}.report-review{grid-column:auto;display:block;border-top:0;border-left:1px solid #d2d0b7}}@media(max-width:850px){.report-review{display:block}}
+
+/* Clearer report controls and touch-friendly mobile entry. */
+.report-book{--paper:#fffef9;--rule:#dce3d5}
+.report-book-hero{padding:22px 26px}
+.report-book-hero h2{font-size:1.6rem}
+.report-book-toolbar{background:#f0f5ed;border-color:#d5dfcf}
+.report-book-status [role=status],.report-book-hint{color:#4d6249}
+.report-entry-table thead th,.report-target-table thead th,.report-ledger-table thead th{background:#e9f0e2;color:#294d32}
+.report-entry-table input{min-height:44px;border-radius:9px;border-color:#b8c9b1}
+.personal-workspace .report-add{background:#226749;color:white;border-color:#226749;border-radius:10px;min-height:48px}
+.personal-workspace .report-book-actions button{border-radius:10px;min-height:48px}
+.report-entry-table .report-check-field input{min-height:24px;width:24px;height:24px;min-width:24px}
+.personal-workspace .report-check-field button{min-height:32px;padding:5px 9px}
+.report-check-field small{font-size:.76rem}
+.personal-workspace .report-calendar button{min-width:42px;width:42px;height:50px}
+.report-ledger-table{min-width:1500px}
+@media(max-width:520px){
+ .report-book-hero{padding:20px 16px}
+ .report-page{padding:20px 12px}
+ .report-entry-table tbody th{width:43%}
+ .report-entry-table input{min-width:65px;font-size:16px}
+ .report-book-toolbar label{width:100%}
+ .report-book-toolbar .input{width:100%}
+ .report-book-status{width:100%;justify-content:space-between}
+ .report-export{width:100%}
+ .report-export button{flex:1;justify-content:center}
+}
