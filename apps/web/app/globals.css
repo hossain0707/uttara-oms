@@ -219,3 +219,17 @@ input[type=checkbox]{accent-color:#227e61;width:18px;height:18px;flex-shrink:0}
  .workspace-drawer-close:focus:not(:focus-visible){outline:none;box-shadow:none}
  .workspace-drawer-close:focus-visible{outline:2px solid #d7eadb;outline-offset:3px}
 }
+
+/* The close emblem must retain the same unframed appearance on iOS. */
+@media(max-width:600px){
+ .personal-workspace .workspace-drawer-header .workspace-drawer-close,
+ .personal-workspace .workspace-drawer-header .workspace-drawer-close:focus,
+ .personal-workspace .workspace-drawer-header .workspace-drawer-close:focus-visible,
+ .personal-workspace .workspace-drawer-header .workspace-drawer-close:active{
+  outline:none!important;outline-offset:0!important;box-shadow:none!important;
+  border:0!important;background:transparent!important;-webkit-tap-highlight-color:transparent;
+ }
+ .workspace-drawer-header .workspace-drawer-close>span{outline:0!important;border:0!important;box-shadow:none!important;background:transparent!important}
+ .workspace-drawer-header .workspace-drawer-close:focus-visible::after{content:"Close menu";position:absolute;top:100%;right:0;font-size:11px;white-space:nowrap;color:white;background:#103f32;padding:2px 5px;border-radius:3px}
+ .workspace-drawer-header .workspace-drawer-close{position:relative}
+}
