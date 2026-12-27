@@ -21,13 +21,13 @@ const result = spawnSync(process.execPath,[require.resolve("next/dist/bin/next")
 if(result.error)throw result.error;
 if(result.status!==0)process.exit(result.status??1);
 const csp = ["default-src 'self'", "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https://bjilibrary.com", `connect-src 'self' ${origins.join(" ")} https://api.aladhan.com`, "base-uri 'none'",
+  "img-src 'self' data: https://bjilibrary.com", `connect-src 'self' ${origins.join(" ")} https://api.aladhan.com https://api.open-meteo.com`, "base-uri 'none'",
   "object-src 'none'", "frame-ancestors 'none'", "form-action 'self'"].join("; ");
 writeFileSync("out/_headers",`/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   X-Frame-Options: DENY
-  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Permissions-Policy: camera=(), microphone=(), geolocation=(self)
   Cache-Control: no-store
   Content-Security-Policy: ${csp}
 `);

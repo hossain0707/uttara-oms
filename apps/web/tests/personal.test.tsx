@@ -25,6 +25,7 @@ it("saves only the owner's self-reported profile and allows a separate leader ap
       : { items: [] },
   );
   render(<PersonalWorkspace />);
+  fireEvent.click(screen.getByRole("tab",{name:"My profile"}));
   fireEvent.click(await screen.findByRole("button", {name:"Edit profile"}));
   await screen.findByLabelText("Full name");
   fireEvent.change(screen.getByLabelText("Full name"), {
@@ -61,7 +62,7 @@ function mockWorkspace() {
   });
 }
 it('isolates profile saves from unfinished reading rows and ignores completely empty book rows', async () => {
-  mockWorkspace(); render(<PersonalWorkspace />); fireEvent.click(await screen.findByRole('button',{name:'Edit profile'})); await screen.findByLabelText('Full name');
+  mockWorkspace(); render(<PersonalWorkspace />); fireEvent.click(screen.getByRole('tab',{name:'My profile'}));fireEvent.click(await screen.findByRole('button',{name:'Edit profile'})); await screen.findByLabelText('Full name');
   fireEvent.click(screen.getByRole('tab', {name:'Targets & books'}));
   fireEvent.click(screen.getByRole('button', {name:'Add book'}));
   fireEvent.click(screen.getByRole('tab', {name:'My profile'}));
@@ -76,7 +77,7 @@ it('isolates profile saves from unfinished reading rows and ignores completely e
   expect(screen.queryByLabelText('Book title')).toBeNull();
 });
 it('requires a book title when progress has been entered', async () => {
-  mockWorkspace(); render(<PersonalWorkspace />); fireEvent.click(await screen.findByRole('button',{name:'Edit profile'})); await screen.findByLabelText('Full name');
+  mockWorkspace(); render(<PersonalWorkspace />); fireEvent.click(screen.getByRole('tab',{name:'My profile'}));fireEvent.click(await screen.findByRole('button',{name:'Edit profile'})); await screen.findByLabelText('Full name');
   fireEvent.click(screen.getByRole('tab', {name:'Targets & books'}));
   fireEvent.click(screen.getByRole('button', {name:'Add book'}));
   fireEvent.change(screen.getByLabelText('Pages completed'), {target:{value:'5'}});
@@ -85,19 +86,18 @@ it('requires a book title when progress has been entered', async () => {
   expect(vi.mocked(api).mock.calls.filter(([,o])=>o?.method==='PUT')).toHaveLength(0);
 });
 it('blocks report saving until pending daily values are included', async () => {
-  mockWorkspace(); render(<PersonalWorkspace />); fireEvent.click(await screen.findByRole('button',{name:'Edit profile'})); await screen.findByLabelText('Full name');
+  mockWorkspace(); render(<PersonalWorkspace />); fireEvent.click(screen.getByRole('tab',{name:'My profile'}));fireEvent.click(await screen.findByRole('button',{name:'Edit profile'})); await screen.findByLabelText('Full name');
   fireEvent.click(screen.getByRole('tab', {name:'Daily & monthly reports'}));
   fireEvent.change(screen.getByLabelText('Prayers (prayers)'), {target:{value:'5'}});
   fireEvent.click(screen.getByRole('checkbox',{name:'Report consent'}));
   fireEvent.click(screen.getByRole('button', {name:'Save draft'}));
-  await screen.findByText('Click Add / update day before saving this report so your daily entry is included.');
+  await screen.findByText('Wait for daily auto-save or press Save Report before saving the monthly evaluation.');
   expect(vi.mocked(api).mock.calls.filter(([p,o])=>p==='/self/reports' && o?.method==='PUT')).toHaveLength(0);
-  fireEvent.click(screen.getByRole('button', {name:'Add / update day'}));
-  expect((screen.getByLabelText('Prayers (prayers)') as HTMLInputElement).value).toBe('');
+  expect((screen.getByLabelText('Prayers (prayers)') as HTMLInputElement).value).toBe('5');
 });
 
 it('adds a library book and saves it without overwriting unsaved profile edits',async()=>{
- mockWorkspace();render(<PersonalWorkspace/>);fireEvent.click(await screen.findByRole('button',{name:'Edit profile'})); await screen.findByLabelText('Full name');
+ mockWorkspace();render(<PersonalWorkspace/>);fireEvent.click(screen.getByRole('tab',{name:'My profile'}));fireEvent.click(await screen.findByRole('button',{name:'Edit profile'})); await screen.findByLabelText('Full name');
  fireEvent.change(screen.getByLabelText('Full name'),{target:{value:'Unsaved profile name'}});
  fireEvent.click(screen.getByRole('tab',{name:'Library & syllabus'}));
  fireEvent.click(screen.getAllByRole('button',{name:'Add to my reading'})[0]);
@@ -112,6 +112,7 @@ it('adds a library book and saves it without overwriting unsaved profile edits',
 it('shows a saved profile without identity fields and allows editing or cancelling without saving', async()=>{
  mockWorkspace();render(<PersonalWorkspace/>);
  await screen.findByRole('heading',{name:'Saved owner'});
+ fireEvent.click(screen.getByRole('tab',{name:'My profile'}));
  expect(screen.queryByLabelText('Full name')).toBeNull();
  expect(screen.queryByText('Identity document')).toBeNull();
  expect(screen.queryByText('1000000000')).toBeNull();

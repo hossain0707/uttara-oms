@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import NatureShell from "@/components/nature/NatureShell";
 import PwaControls from "@/components/PwaControls";
 
 export const metadata: Metadata = {
@@ -13,5 +14,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{children: React.ReactNode}>) {
-  return <html lang="en"><body>{children}<PwaControls/></body></html>;
+  return <html lang="en"><body><NatureShell/>{children}<PwaControls/></body></html>;
 }

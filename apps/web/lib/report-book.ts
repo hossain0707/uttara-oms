@@ -8,7 +8,7 @@ export const reportMetrics = [
 export type ReportMetric=typeof reportMetrics[number]['key'];
 export type ReportEntry={day:string;notes:string}&Record<ReportMetric,number|null>&Partial<Record<typeof extraReportMetrics[number]["key"],number|null>>&Partial<Record<typeof checkReportMetrics[number]["key"],boolean|null>>;
 export type ReportGoal={metric:string;target:number};
-export type PersonalReport={id:string;month:string;version:number;status:string;entries:ReportEntry[];summary:string;totals:Record<string,number>;review_note:string|null;entered_days:number;goals?:ReportGoal[];achievements?:string;incomplete_work?:string;next_plan?:string};
+export type PersonalReport={daily_states?:Record<string,{saved_at?:string;completed:boolean;locked:boolean}>;server_day?:string;id:string;month:string;version:number;status:string;entries:ReportEntry[];summary:string;totals:Record<string,number>;review_note:string|null;entered_days:number;goals?:ReportGoal[];achievements?:string;incomplete_work?:string;next_plan?:string};
 export const reportToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dhaka',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 export const bnNumber=(value:number)=>new Intl.NumberFormat('bn-BD').format(value);
 export const reportDate=(value:string,month=false)=>new Intl.DateTimeFormat('bn-BD',{timeZone:'UTC',...(month?{month:'long' as const,year:'numeric' as const}:{day:'numeric' as const,month:'long' as const,year:'numeric' as const})}).format(new Date(value+'T12:00:00Z'));

@@ -75,3 +75,5 @@
  .report-ledger-title{flex-wrap:wrap}
  .report-ledger .table-wrap{max-width:100%}
 }
+/* Save stays legible in light, glass, disabled and reduced-motion themes. */
+.personal-workspace .report-book .report-add{background:#075332!important;color:#fff!important;border-color:#075332!important;min-height:48px;width:100%;justify-content:center}.personal-workspace .report-book .report-add:disabled{color:#fff!important;opacity:.55}.report-lock{line-height:1.6}

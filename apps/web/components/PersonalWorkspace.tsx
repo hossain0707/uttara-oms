@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { X, UserRound, NotebookPen, BarChart3, BookOpen, ShieldCheck, ChevronDown, ChevronRight, RefreshCw, Droplet, LogOut, House } from "lucide-react";
+import { X, UserRound, NotebookPen, BarChart3, BookOpen, ShieldCheck, ChevronDown, ChevronRight, RefreshCw, Languages, Droplet, LogOut, House } from "lucide-react";
 import SearchSelect from './SearchSelect';
 import AddressFields from './AddressFields';
 import catalogs from '@/data/catalogs.json';
@@ -11,6 +11,7 @@ import BloodBank from './BloodBank';
 import WorkspaceHome from './WorkspaceHome';
 import {prepareProfilePhoto} from '@/lib/profile-photo';
 import Library from './Library';
+import {useDailyAutosave} from '@/lib/use-daily-autosave';
 import ReportingBook from './ReportingBook';
 import {reportMetrics,dailyReportFields,type Reflections, type PersonalReport as Report, type ReportEntry as Entry} from '@/lib/report-book';
 import { api, downloadPersonalReport } from "@/lib/api";
@@ -95,6 +96,11 @@ export default function PersonalWorkspace() {
   const [reportsExpanded,setReportsExpanded]=useState(true);
   const [menuOpen,setMenuOpen]=useState(false);
   const [homeReset,setHomeReset]=useState(0);
+  const [homeLanguage,setHomeLanguage]=useState<'en'|'bn'>('en');
+  const homePreference='oms-home:'+accountEmail;
+  useEffect(()=>{if(!accountEmail)return;try{const v=localStorage.getItem(homePreference+'-language');setHomeLanguage(v==='bn'?'bn':'en');}catch{}},[accountEmail,homePreference]);
+  function changeHomeLanguage(value:'en'|'bn'){setHomeLanguage(value);try{localStorage.setItem(homePreference+'-language',value);}catch{}}
+
   const menuRef=useRef<HTMLDialogElement>(null);
   const toolbarRef=useRef<HTMLDivElement>(null);
   const menuTriggerRef=useRef<HTMLButtonElement>(null);
@@ -143,6 +149,9 @@ export default function PersonalWorkspace() {
     [values, setValues] = useState<Record<string, string>>({}),
     [notes, setNotes] = useState("");
   const [reflection,setReflection]=useState<Reflections>({achievements:"",incomplete_work:"",next_plan:""});
+  const ownDailySave=useRef(false);
+  const [dayClock,setDayClock]=useState(today());
+  useEffect(()=>{let timer:ReturnType<typeof setTimeout>;const tick=()=>{setDayClock(today());const midnight=new Date(today()+"T00:00:00+06:00").getTime()+86400000;timer=setTimeout(tick,Math.max(100,midnight-Date.now()+20));};tick();const visible=()=>{if(!document.hidden){clearTimeout(timer);tick();}};document.addEventListener("visibilitychange",visible);return()=>{clearTimeout(timer);document.removeEventListener("visibilitychange",visible);};},[]);
   const [entryDirty, setEntryDirty] = useState(false);
   const [role, setRole] = useState("UNIT_EDITOR"),
     [scope, setScope] = useState(""),
@@ -185,6 +194,7 @@ export default function PersonalWorkspace() {
     return () => window.removeEventListener("hashchange", openLibrary);
   }, []);
   useEffect(() => {
+    if(ownDailySave.current){ownDailySave.current=false;return;}
     const r = reports.find((r) => r.month === month + "-01");
     setEntries(r?.entries || []);
     setSummary(r?.summary || "");
@@ -195,7 +205,7 @@ export default function PersonalWorkspace() {
     setValues(Object.fromEntries(dailyReportFields.map(m=>[m.key,existing?.[m.key]==null?'':String(existing[m.key])])));
     setNotes(existing?.notes || "");
     setEntryDirty(false);
-    setConsent(false);
+    setConsent(!!r?.entries.length);
   }, [reports, month]);
   const reportDirty = JSON.stringify(entries)!==JSON.stringify(selected?.entries||[]) || summary!==(selected?.summary||"") || entryDirty || Object.entries(reflection).some(([key,value])=>value!==(selected?.[key as keyof Reflections]||""));
   function chooseDay(value:string) {
@@ -247,7 +257,7 @@ export default function PersonalWorkspace() {
   }
   async function saveReport(submit: boolean) {
     await act(async () => {
-      if (entryDirty) throw new Error("Click Add / update day before saving this report so your daily entry is included.");
+      if (entryDirty) throw new Error("Wait for daily auto-save or press Save Report before saving the monthly evaluation.");
       const r = await api<Report>("/self/reports", {
         method: "PUT",
         body: JSON.stringify({
@@ -266,33 +276,9 @@ export default function PersonalWorkspace() {
       );
     });
   }
-  function addDay(e: FormEvent) {
-    e.preventDefault();
-    if (!editable || busy) return;
-    if (!day || day.slice(0,7)!==month || day>today()) {setNotice("Choose a valid date in this reporting month.");return;}
-    if (!Object.values(values).some(v=>v!=="") && !notes.trim()) {setNotice("Enter at least one daily value or a note.");return;}
-    for (const m of dailyReportFields) {const v=values[m.key];if(m.kind==='number'&&v!==undefined&&v!==""&&((m.step===1?!Number.isInteger(Number(v)):!Number.isFinite(Number(v))||Math.abs(Number(v)*100-Math.round(Number(v)*100))>1e-7)||Number(v)<0||Number(v)>m.max)){setNotice(`${m.label}: enter a valid amount from 0 to ${m.max}.`);return;}}
-    if(values.congregational_prayers!==undefined&&values.congregational_prayers!==""&&(!values.prayers||Number(values.congregational_prayers)>Number(values.prayers))){setNotice("মোট সালাত আগে লিখুন; জামাতে সালাত মোট সালাতের বেশি হতে পারবে না।");return;}
-    const entry = {
-      day,
-      notes,
-      ...Object.fromEntries(
-        dailyReportFields.map((m) => [
-          m.key,
-          values[m.key]===undefined||values[m.key]===""?null:m.kind==='check'?values[m.key]==='true':Number(values[m.key]),
-        ]),
-      ),
-    } as Entry;
-    setEntries((old) =>
-      [...old.filter((x) => x.day !== day), entry].sort((a, b) =>
-        a.day.localeCompare(b.day),
-      ),
-    );
-    setValues({});
-    setNotes("");
-    setEntryDirty(false);
-    setNotice("দিন যোগ করা হয়েছে। স্থায়ীভাবে রাখতে খসড়া সংরক্ষণ করুন।");
-  }
+  const dailyEditable=editable&&day===dayClock;
+  const dailySave=useDailyAutosave({active:tab==="reports",editable:dailyEditable,consent,profileConsented:!!profile?.details.consent,dirty:entryDirty,day,values,notes,report:selected,onSaved:r=>{ownDailySave.current=true;setEntries(r.entries);setReports(old=>[r,...old.filter(x=>x.id!==r.id)]);},onClean:()=>setEntryDirty(false)});
+  function addDay(e:FormEvent){e.preventDefault();void dailySave.save(true);}
   function reloadSaved() {
     if(window.confirm("Reload saved workspace data? Unsaved edits will be discarded.")) {setNotice(""); void load();}
   }
@@ -324,7 +310,7 @@ export default function PersonalWorkspace() {
       </p>
       <div className={"workspace-mobile-toolbar "+(tab==="home"?"workspace-home-toolbar":"")} ref={toolbarRef}>
         <div className="workspace-current-section">{tab==="home"?<div className="workspace-home-brand"><BrandLogo/><strong>Jamat Uttara Model</strong></div>:<strong>{tab==="reports"?(reportSections.find(([key])=>key===reportSection)?.[1]||"Reports"):sectionLabels[tab]}</strong>}</div>
-        <button type="button" className="workspace-refresh" aria-label="Reload saved data" title="Reload saved data" disabled={busy} onClick={reloadSaved}><RefreshCw size={19}/><span>Reload saved data</span></button>
+        {tab==="home"?<label className="home-language-picker"><Languages size={17}/><span className="sr-only">Homepage language</span><select aria-label="Homepage language" value={homeLanguage} onChange={e=>changeHomeLanguage(e.target.value as 'en'|'bn')}><option value="en">English</option><option value="bn">বাংলা</option></select></label>:<button type="button" className="workspace-refresh" aria-label="Reload saved data" title="Reload saved data" disabled={busy} onClick={reloadSaved}><RefreshCw size={19}/><span>Reload saved data</span></button>}
       </div>
       <dialog id="workspace-menu" tabIndex={-1} autoFocus ref={menuRef} className="workspace-drawer" aria-labelledby="workspace-menu-title"
         onClose={()=>{setMenuOpen(false);if(window.matchMedia("(max-width: 600px)").matches)menuTriggerRef.current?.focus({preventScroll:true});}}
@@ -366,7 +352,7 @@ export default function PersonalWorkspace() {
           </button>
         ))}
       </div>
-      {profile&&<WorkspaceHome homeReset={homeReset} onMenu={openMenu} menuOpen={menuOpen} menuTriggerRef={menuTriggerRef} activeTab={tab} name={profile.details.full_name||""} photo={profile.details.photo} reports={reports} goals={profile.goals} onNavigate={navigateMobile} onRequestBlood={()=>{navigateMobile("blood");setBloodRequest(true);setBloodRequestAction(n=>n+1);}}/>}
+      {profile&&<WorkspaceHome language={homeLanguage} preferenceKey={homePreference} homeReset={homeReset} onMenu={openMenu} menuOpen={menuOpen} menuTriggerRef={menuTriggerRef} activeTab={tab} name={profile.details.full_name||""} photo={profile.details.photo} reports={reports} goals={profile.goals} onNavigate={navigateMobile} onRequestBlood={()=>{navigateMobile("blood");setBloodRequest(true);setBloodRequestAction(n=>n+1);}}/>}
       {tab === "blood" && <BloodBank requestAction={bloodRequest?bloodRequestAction:0} initialView={bloodRequest?"create":"home"} onProfile={()=>{setTab("profile");setEditingProfile(true);}}/>}
       {tab === "library" && <Library books={details.books} canAdd={!!profile?.details.consent && !busy} onAdd={book=>setDetails(d=>({...d,books:[...d.books,book]}))} onManage={()=>setTab("targets")} />}
       {notice && (
@@ -483,12 +469,12 @@ export default function PersonalWorkspace() {
               <div className="profile-form-actions"><button className="primary-btn" disabled={busy}>Save my profile</button>{profile.details.full_name&&<button type="button" className="secondary-btn" disabled={busy} onClick={()=>{setDetails(d=>({...empty,...profile.details,books:d.books}));setEditingProfile(false);setNotice("");}}>Cancel editing</button>}</div>
             </form>
           )}
-          {tab === "reports" && <ReportingBook mobileSection={reportSection} onMobileSectionChange={setReportSection} month={month} onMonth={setMonth} day={day} onDay={chooseDay} entries={entries} values={values}
+          {tab === "reports" && <ReportingBook dailyEditable={dailyEditable} dailySaveState={dailySave.state} dailySaveError={dailySave.message} dailySavedAt={dailySave.lastSaved||selected?.daily_states?.[day]?.saved_at} onDailyRetry={()=>void dailySave.save(false)} mobileSection={reportSection} onMobileSectionChange={setReportSection} month={month} onMonth={setMonth} day={day} onDay={chooseDay} entries={entries} values={values}
               onValue={(key,value)=>{setValues(v=>({...v,[key]:value}));setEntryDirty(true);}} notes={notes} onNotes={value=>{setNotes(value);setEntryDirty(true);}}
               summary={summary} onSummary={setSummary} reflection={reflection} onReflection={(key,value)=>setReflection(old=>({...old,[key]:value}))} selected={selected} goals={selected?.goals ?? profile.goals}
               editable={editable} busy={busy} consent={consent} onConsent={setConsent} profileConsented={!!profile.details.consent}
               reviewerAssigned={profile.reviewer_assigned} entryDirty={entryDirty} dirty={reportDirty}
-              onAdd={addDay} onRemove={date=>{setEntries(old=>old.filter(e=>e.day!==date));if(day===date){setValues({});setNotes("");setEntryDirty(false);}}}
+              onAdd={addDay} onRemove={date=>{if(date!==today())return;setEntries(old=>old.filter(e=>e.day!==date));if(day===date){setValues({});setNotes("");setEntryDirty(false);}}}
               onSave={submit=>void saveReport(submit)} onDownload={ext=>{if(selected)void act(()=>downloadPersonalReport(selected.id,ext));}}/>}
           {tab === "targets" && (
             <div className="panel">

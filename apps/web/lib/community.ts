@@ -1,4 +1,4 @@
-export type CommunityItem={id:string;kind:'ANNOUNCEMENT'|'EVENT'|'NEWS'|'SERVICE'|'TASK';title:string;description?:string;location?:string;link?:string;starts_at:string|null;expires_at:string|null;created_at:string;published:boolean;archived:boolean;completed:boolean;version:number};
+export type CommunityItem={id:string;kind:'ANNOUNCEMENT'|'EVENT'|'NEWS'|'SERVICE'|'TASK';title:string;description?:string;category?:string;location?:string;link?:string;starts_at:string|null;expires_at:string|null;created_at:string;published:boolean;archived:boolean;completed:boolean;version:number};
 export const dailyReadings=[
  {title:'Surah Ash-Sharh · 94:5–6',note:'কষ্টের মধ্যেও আল্লাহর অনুগ্রহ ও স্বস্তির আশা রাখুন।',url:'https://quran.com/94/5-6'},
  {title:'Surah Al-Baqarah · 2:286',note:'নিজের সাধ্যের মধ্যে দায়িত্ব পালন করুন এবং আল্লাহর সাহায্য চান।',url:'https://quran.com/2/286'},

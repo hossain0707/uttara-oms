@@ -20,7 +20,7 @@ it("automatically registers a Google account and shows the personal workspace wi
   render(<Shell title="Dashboard" subtitle="Workspace"><p>Private workspace records</p></Shell>);
   await screen.findByRole("heading",{name:"My workspace"});
   expect((await screen.findByRole("tab",{name:"Home"})).getAttribute("aria-selected")).toBe("true");
-  fireEvent.click(await screen.findByRole("button",{name:"Edit profile"}));
+  fireEvent.click(screen.getByRole("tab",{name:"My profile"}));
   await screen.findByLabelText("Full name");
   expect(api).toHaveBeenNthCalledWith(2,"/account/register",{method:"POST"});
   expect(screen.getByText("normal@example.invalid")).toBeTruthy();
