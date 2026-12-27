@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { LayoutDashboard, Users, GitBranch, ShieldCheck, FileBarChart2, LogOut, Menu, ShieldAlert, UserCog, BookOpen } from "lucide-react";
-import { api, ApiError, ConnectionError, type Identity } from "@/lib/api";
+import { api, type Identity } from "@/lib/api";
 import MfaChallenge from "./MfaChallenge";
 import BrandLogo from "./BrandLogo";
 import AuthScreen from "./AuthScreen";
@@ -53,12 +53,12 @@ export default function Shell({ title, subtitle, children }: {title: string; sub
                 if(!active||requestGeneration!==generation)return;
                 try { loaded=await api<Identity>("/me"); break; }
                 catch(err){
-                  const temporary=err instanceof ConnectionError||(err instanceof ApiError&&[429,502,503,504].includes(err.status));
+                  const temporary=err instanceof Error&&(err.name==="ConnectionError"||("status" in err&&[429,502,503,504].includes(Number(err.status))));
                   if(!temporary||attempt===3)throw err;
                   await new Promise(resolve=>setTimeout(resolve,[2000,5000,10000][attempt]));
                 }
               }
-              if(!loaded)throw new ConnectionError();
+              if(!loaded)throw Object.assign(new Error("Unable to connect securely. Please retry in a moment."),{name:"ConnectionError"});
               me=loaded;
             }
             catch (error) {
