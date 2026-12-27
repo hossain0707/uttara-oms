@@ -63,7 +63,7 @@ it('opens and closes mobile navigation, preserves unsaved values, and reveals a 
   fireEvent.click(trigger);
   expect(drawer.open).toBe(true);
   expect(trigger.getAttribute('aria-expanded')).toBe('true');
-  fireEvent.click(screen.getByRole('button',{name:'Reports'}));
+  fireEvent.click(screen.getByRole('navigation',{name:'Workspace sections'}).querySelector('button[aria-controls="workspace-report-menu"]')!);
   expect(document.getElementById('workspace-report-menu')?.hidden).toBe(true);
   fireEvent.click(screen.getByRole('button',{name:'Reports'}));
   fireEvent.click(screen.getByRole('button',{name:'Daily report'}));
