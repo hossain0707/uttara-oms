@@ -8,6 +8,7 @@ import ProfileCard from './ProfileCard';
 import BrandLogo from './BrandLogo';
 import {authClient} from '@/lib/supabase';
 import BloodBank from './BloodBank';
+import WorkspaceHome from './WorkspaceHome';
 import {prepareProfilePhoto} from '@/lib/profile-photo';
 import Library from './Library';
 import ReportingBook from './ReportingBook';
@@ -88,6 +89,7 @@ export default function PersonalWorkspace() {
   const [accountEmail,setAccountEmail]=useState("");
   useEffect(()=>{let active=true;authClient().auth.getSession().then(({data})=>{if(active)setAccountEmail(data.session?.user.email||"");}).catch(()=>{});return()=>{active=false;};},[]);
   async function drawerSignOut(){try{const {error}=await authClient().auth.signOut();if(error)throw error;window.location.assign("/");}catch{setNotice("Could not sign out. Please try again.");closeMenu();}}
+  const [bloodRequest,setBloodRequest]=useState(false);
   const [reportSection,setReportSection]=useState("daily");
   const [reportsExpanded,setReportsExpanded]=useState(true);
   const [menuOpen,setMenuOpen]=useState(false);
@@ -96,7 +98,7 @@ export default function PersonalWorkspace() {
   const menuTriggerRef=useRef<HTMLButtonElement>(null);
   const touchStart=useRef<{x:number;y:number}|null>(null);
   const reportSections=[["daily","Daily report"],["monthly","Monthly report"],["evaluation","Evaluation"],["ledger","Daily history"]];
-  const sectionLabels:Record<string,string>={blood:"Blood Bank",profile:"My profile",targets:"Targets & books",library:"Library & syllabus",access:"Request permissions"};
+  const sectionLabels:Record<string,string>={home:"Home",blood:"Blood Bank",profile:"My profile",targets:"Targets & books",library:"Library & syllabus",access:"Request permissions"};
   function closeMenu() { menuRef.current?.close(); setMenuOpen(false); }
   function openMenu() {
     const dialog=menuRef.current;
@@ -106,7 +108,8 @@ export default function PersonalWorkspace() {
     setMenuOpen(true);
   }
   function navigateMobile(nextTab:string,section?:string) {
-    setTab(nextTab);
+    setBloodRequest(false);
+    if(nextTab==="edit-profile"){setEditingProfile(true);setTab("profile");}else setTab(nextTab);
     if(section) setReportSection(section);
     setNotice("");
     closeMenu();
@@ -122,7 +125,7 @@ export default function PersonalWorkspace() {
     return ()=>{document.body.style.overflow=previousOverflow;query.removeEventListener("change",resize);};
   },[menuOpen]);
   const [editingProfile, setEditingProfile] = useState(false);
-  const [tab, setTab] = useState("profile"),
+  const [tab, setTab] = useState("home"),
     [profile, setProfile] = useState<Profile | null>(null),
     [details, setDetails] = useState<Details>(empty),
     [reports, setReports] = useState<Report[]>([]),
@@ -328,7 +331,7 @@ export default function PersonalWorkspace() {
         onTouchEnd={event=>{const start=touchStart.current,touch=event.changedTouches[0];touchStart.current=null;if(start&&touch&&start.x-touch.clientX>72&&Math.abs(start.y-touch.clientY)<48)closeMenu();}}
         onTouchCancel={()=>{touchStart.current=null;}}>
         <div className="workspace-drawer-header"><div className="workspace-drawer-brand"><BrandLogo/><h2 id="workspace-menu-title">Jamat Uttara Model</h2></div><button type="button" className="workspace-drawer-close" aria-label="Close workspace menu" onClick={closeMenu}><span aria-hidden="true"><BrandLogo/></span></button></div>
-        <nav className="workspace-side-menu" aria-label="Workspace sections"><span className="workspace-nav-caption">Personal workspace</span>
+        <nav className="workspace-side-menu" aria-label="Workspace sections"><span className="workspace-nav-caption">Personal workspace</span><button type="button" aria-current={tab==="home"?"page":undefined} onClick={()=>navigateMobile("home")}><UserRound size={20}/><span>Home</span></button>
           <button type="button" aria-current={tab==="profile"?"page":undefined} onClick={()=>navigateMobile("profile")}><UserRound size={20}/><span>My profile</span></button>
           <button type="button" className={tab==="reports"?"workspace-reports-active":undefined} aria-expanded={reportsExpanded} aria-controls="workspace-report-menu" onClick={()=>setReportsExpanded(v=>!v)}><NotebookPen size={20}/><span>Reports</span>{reportsExpanded?<ChevronDown size={18}/>:<ChevronRight size={18}/>}</button>
           <div id="workspace-report-menu" className="workspace-submenu" hidden={!reportsExpanded}>
@@ -343,6 +346,7 @@ export default function PersonalWorkspace() {
       <div className="mobile-workspace-layout"><div className="workspace-selected-content">
       <div className="personal-tabs" role="tablist" aria-label="My workspace">
         {[
+          ["home", "Home"],
           ["profile", "My profile"],
           ["reports", "Daily & monthly reports"],
           ["targets", "Targets & books"],
@@ -360,7 +364,8 @@ export default function PersonalWorkspace() {
           </button>
         ))}
       </div>
-      {tab === "blood" && <BloodBank onProfile={()=>{setTab("profile");setEditingProfile(true);}}/>}
+      {profile&&<WorkspaceHome activeTab={tab} name={profile.details.full_name||""} photo={profile.details.photo} reports={reports} goals={profile.goals} onNavigate={navigateMobile} onRequestBlood={()=>{navigateMobile("blood");setBloodRequest(true);}}/>}
+      {tab === "blood" && <BloodBank initialView={bloodRequest?"create":"home"} onProfile={()=>{setTab("profile");setEditingProfile(true);}}/>}
       {tab === "library" && <Library books={details.books} canAdd={!!profile?.details.consent && !busy} onAdd={book=>setDetails(d=>({...d,books:[...d.books,book]}))} onManage={()=>setTab("targets")} />}
       {notice && (
         <div className={notice.includes("saved.") ? "success-msg" : "alert"} role="status">
