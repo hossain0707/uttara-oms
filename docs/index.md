@@ -19,6 +19,7 @@ Reviewed 2026-11-22 against application baseline `f33c8bc` (PR #18). Production 
 
 ## Focused implementation notes
 
+- [Community Home and coordinated rollout](COMMUNITY_HOME.md)
 - [Account screens and password recovery](PASSWORD_AUTH.md)
 - [Email OTP and personal workspace](EMAIL_OTP_AND_PERSONAL_WORKSPACE.md)
 - [Saved profile presentation and identification](PROFILE_PRESENTATION.md)

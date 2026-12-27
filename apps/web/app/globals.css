@@ -310,6 +310,95 @@ input[type=checkbox]{accent-color:#227e61;width:18px;height:18px;flex-shrink:0}
  body:has(.workspace-bottom-nav)>aside[aria-label="Install mobile app"]{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
 }
 /* Community dashboard */
-.community-home{max-width:1040px;margin-inline:auto;gap:16px;display:flex;flex-direction:column}.community-home h3{margin:0 0 8px}.community-home .home-welcome{background:#f5faf7 url('/brand/community-welcome.webp') center/cover no-repeat;min-height:125px}.community-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.community-two>.home-card{margin:0;min-width:0}.community-feature{display:block;text-align:left;border:1px solid #dbe7de;background:#eef6f0;border-radius:20px;padding:20px;color:#174b36;text-decoration:none;min-width:0}.community-feature p{font-size:14px;line-height:1.6}.community-feature h3{margin-top:12px}.community-dua{background:#fbf6e9;border-color:#eee3c8}.community-dua p[lang=ar]{font-size:23px}.community-hadith-source{font-size:12px;color:#526f60;margin-top:-10px}.community-updates{text-align:left;color:#174b36;display:flex;flex-direction:column;align-items:flex-start}.community-updates p{font-size:14px;line-height:1.5;flex:1}.community-updates span{font-weight:600;font-size:13px}.community-blood-banner{display:flex;align-items:center;gap:16px;padding:20px;border-radius:20px;background:#fff0f0;color:#9c3340;border:1px solid #f0d7da;text-align:left}.community-blood-banner>div{flex:1}.community-blood-banner p{margin:0;font-size:14px}.community-summary .home-progress{flex-direction:column;align-items:flex-start;gap:12px}.community-summary .home-progress>div:last-child{width:100%}.community-summary .home-card h3 span{display:block;font-size:13px;margin-top:5px}.community-services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.community-services button{background:transparent;border:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:flex-start;text-align:center;padding:16px 6px;color:#24583d;font-size:13px;border-radius:12px}.community-services button:hover{background:#edf5ef}.community-prayers{padding:22px;border:1px solid #d9e5d7;border-radius:22px;background:linear-gradient(115deg,#f3f8ee,#fff9e9);color:#254c32}.prayer-card-top,.prayer-location{display:flex;justify-content:space-between;gap:12px;align-items:center}.prayer-card-top p{font-size:12px;margin:5px 0}.next-prayer{display:flex;gap:9px;align-items:center;text-align:right}.next-prayer strong,.next-prayer span{display:block}.next-prayer span{font-variant-numeric:tabular-nums;font-size:21px;font-weight:650}.next-prayer small{font-size:11px}.prayer-location{font-size:12px;margin-block:12px}.prayer-location button{display:flex;gap:5px;align-items:center;font-size:11px;padding:6px;border:0;background:transparent;color:inherit}.prayer-times{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.prayer-times>div{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 2px;border-radius:12px;font-size:12px}.prayer-times .is-next{background:#e2edda}.prayer-times strong{font-size:16px}.prayer-source{display:block;font-size:10px;margin-top:12px;line-height:1.5;color:#60715c}.prayer-source a{color:inherit}.prayer-settings,.community-form{display:grid;gap:12px;padding:16px 0}.community-form label,.prayer-settings label,.community-panel form label{display:grid;gap:5px;font-size:13px}.community-form input,.community-form textarea,.community-form select,.prayer-settings select,.community-panel form input{max-width:100%;width:100%;box-sizing:border-box;padding:10px;border:1px solid #cddcd2;border-radius:9px}.community-form input[type=checkbox]{width:auto}.community-form label:has(input[type=checkbox]){display:flex;align-items:center}.community-form textarea{min-height:100px}.community-form label:has(input[type=checkbox]){flex-direction:row}.community-list-item{padding:18px 0;border-top:1px solid #e0e9e3;overflow-wrap:anywhere}.community-list-item button,.community-panel form button,.community-panel>button{margin:8px 8px 0 0;padding:9px 12px;border-radius:9px;border:1px solid #cadcd0;color:#174b36;background:#f1f7f3}.community-description{white-space:pre-wrap}.community-emergency{display:block;font-weight:bold;font-size:20px;color:#ae303b;padding:16px 0}.dua-arabic{font-size:28px}.community-panel h2{font-size:19px}.community-summary .home-target>div{min-width:0}.community-summary .home-target>div>div{flex-wrap:wrap;gap:4px}
-@media(max-width:600px){.workspace-mobile-toolbar{grid-template-columns:minmax(0,1fr) auto;display:grid}.community-home{gap:12px}.community-home .home-welcome{padding:18px 14px;min-height:116px;gap:12px}.community-home .home-welcome h2{font-size:23px}.community-home .home-welcome>div:nth-child(2){min-width:0;flex:1}.community-home .home-edit-profile{font-size:11px;padding:8px;align-self:flex-end}.community-home .home-avatar{width:52px;height:52px;min-width:52px}.community-feature{padding:15px 12px;border-radius:17px}.community-feature h3,.community-updates h3{font-size:15px}.community-feature strong,.community-feature p{font-size:12px}.community-feature small{font-size:10px}.community-feature p[lang=ar]{font-size:21px}.community-two{gap:10px}.community-home .home-card{padding:17px 14px;border-radius:19px}.community-summary .home-card h3{font-size:16px}.community-summary .home-progress-ring{width:78px;height:78px}.community-summary .home-progress-ring strong{font-size:23px}.community-summary .home-progress-label{font-size:11px;gap:4px}.community-summary .home-progress p,.community-summary .home-empty,.community-summary .home-target{font-size:12px}.community-summary .home-text-link{font-size:12px}.community-services{grid-template-columns:repeat(3,minmax(0,1fr))}.community-prayers{padding:17px 14px}.prayer-card-top h3{font-size:16px}.next-prayer span{font-size:18px}.community-updates{padding:16px 13px}.community-updates p{font-size:12px}.community-blood-banner{padding:17px 14px}.workspace-bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr));justify-content:normal}.workspace-bottom-nav button{min-width:0;width:auto}.community-explore .home-card-heading h3{font-size:17px}.community-explore .home-card-heading button{font-size:11px}.community-panel .home-card-heading{flex-wrap:wrap}.community-home .home-welcome .home-profile-link{display:none}}
-@media(max-width:350px){.community-summary{grid-template-columns:1fr}.prayer-times strong{font-size:13px}}
+.personal-workspace .community-home{max-width:1040px;margin-inline:auto;gap:16px;display:flex;flex-direction:column}
+.personal-workspace .community-home h3{margin:0 0 8px}
+.personal-workspace .community-home .home-welcome{background:#f5faf7 url('/brand/community-welcome.webp') center/cover no-repeat;min-height:125px}
+.personal-workspace .community-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.personal-workspace .community-two>.home-card{margin:0;min-width:0}
+.personal-workspace .community-feature{display:block;text-align:left;border:1px solid #dbe7de;background:#eef6f0;border-radius:20px;padding:20px;color:#174b36;text-decoration:none;min-width:0}
+.personal-workspace .community-feature p{font-size:14px;line-height:1.6}
+.personal-workspace .community-feature h3{margin-top:12px}
+.personal-workspace .community-dua{background:#fbf6e9;border-color:#eee3c8}
+.personal-workspace .community-dua p[lang=ar]{font-size:23px}
+.personal-workspace .community-hadith-source{font-size:12px;color:#526f60;margin-top:-10px}
+.personal-workspace .community-updates{text-align:left;color:#174b36;display:flex;flex-direction:column;align-items:flex-start}
+.personal-workspace .community-updates p{font-size:14px;line-height:1.5;flex:1}
+.personal-workspace .community-updates span{font-weight:600;font-size:13px}
+.personal-workspace .community-blood-banner{display:flex;align-items:center;gap:16px;padding:20px;border-radius:20px;background:#fff0f0;color:#9c3340;border:1px solid #f0d7da;text-align:left}
+.personal-workspace .community-blood-banner>div{flex:1}
+.personal-workspace .community-blood-banner p{margin:0;font-size:14px}
+.personal-workspace .community-summary .home-progress{flex-direction:column;align-items:flex-start;gap:12px}
+.personal-workspace .community-summary .home-progress>div:last-child{width:100%}
+.personal-workspace .community-summary .home-card h3 span{display:block;font-size:13px;margin-top:5px}
+.personal-workspace .community-services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.personal-workspace .community-services button{background:transparent;border:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:flex-start;text-align:center;padding:16px 6px;color:#24583d;font-size:13px;border-radius:12px}
+.personal-workspace .community-services button:hover{background:#edf5ef}
+.personal-workspace .community-prayers{padding:22px;border:1px solid #d9e5d7;border-radius:22px;background:linear-gradient(115deg,#f3f8ee,#fff9e9);color:#254c32}
+.prayer-card-top,.prayer-location{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.prayer-card-top p{font-size:12px;margin:5px 0}
+.next-prayer{display:flex;gap:9px;align-items:center;text-align:right}
+.next-prayer strong,.next-prayer span{display:block}
+.next-prayer span{font-variant-numeric:tabular-nums;font-size:21px;font-weight:650}
+.next-prayer small{font-size:11px}
+.prayer-location{font-size:12px;margin-block:12px}
+.personal-workspace .prayer-location button{display:flex;gap:5px;align-items:center;font-size:11px;padding:6px;border:0;background:transparent;color:inherit}
+.prayer-times{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.prayer-times>div{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 2px;border-radius:12px;font-size:12px}
+.prayer-times .is-next{background:#e2edda}
+.prayer-times strong{font-size:16px}
+.prayer-source{display:block;font-size:10px;margin-top:12px;line-height:1.5;color:#60715c}
+.prayer-source a{color:inherit}
+.prayer-settings,.personal-workspace .community-form{display:grid;gap:12px;padding:16px 0}
+.personal-workspace .community-form label,.prayer-settings label,.personal-workspace .community-panel form label{display:grid;gap:5px;font-size:13px}
+.personal-workspace .community-form input,.personal-workspace .community-form textarea,.personal-workspace .community-form select,.prayer-settings select,.personal-workspace .community-panel form input{max-width:100%;width:100%;box-sizing:border-box;padding:10px;border:1px solid #cddcd2;border-radius:9px}
+.personal-workspace .community-form input[type=checkbox]{width:auto}
+.personal-workspace .community-form label:has(input[type=checkbox]){display:flex;align-items:center}
+.personal-workspace .community-form textarea{min-height:100px}
+.personal-workspace .community-form label:has(input[type=checkbox]){flex-direction:row}
+.personal-workspace .community-list-item{padding:18px 0;border-top:1px solid #e0e9e3;overflow-wrap:anywhere}
+.personal-workspace .community-list-item button,.personal-workspace .community-panel form button,.personal-workspace .community-panel>button{margin:8px 8px 0 0;padding:9px 12px;border-radius:9px;border:1px solid #cadcd0;color:#174b36;background:#f1f7f3}
+.personal-workspace .community-description{white-space:pre-wrap}
+.personal-workspace .community-emergency{display:block;font-weight:bold;font-size:20px;color:#ae303b;padding:16px 0}
+.dua-arabic{font-size:28px}
+.personal-workspace .community-panel h2{font-size:19px}
+.personal-workspace .community-summary .home-target>div{min-width:0}
+.personal-workspace .community-summary .home-target>div>div{flex-wrap:wrap;gap:4px}
+
+@media(max-width:600px){.workspace-mobile-toolbar{grid-template-columns:minmax(0,1fr) auto;display:grid}
+.personal-workspace .community-home{gap:12px}
+.personal-workspace .community-home .home-welcome{padding:18px 14px;min-height:116px;gap:12px}
+.personal-workspace .community-home .home-welcome h2{font-size:23px}
+.personal-workspace .community-home .home-welcome>div:nth-child(2){min-width:0;flex:1}
+.personal-workspace .community-home .home-edit-profile{font-size:11px;padding:8px;align-self:flex-end}
+.personal-workspace .community-home .home-avatar{width:52px;height:52px;min-width:52px}
+.personal-workspace .community-feature{padding:15px 12px;border-radius:17px}
+.personal-workspace .community-feature h3,.personal-workspace .community-updates h3{font-size:15px}
+.personal-workspace .community-feature strong,.personal-workspace .community-feature p{font-size:12px}
+.personal-workspace .community-feature small{font-size:10px}
+.personal-workspace .community-feature p[lang=ar]{font-size:21px}
+.personal-workspace .community-two{gap:10px}
+.personal-workspace .community-home .home-card{padding:17px 14px;border-radius:19px}
+.personal-workspace .community-summary .home-card h3{font-size:16px}
+.personal-workspace .community-summary .home-progress-ring{width:78px;height:78px}
+.personal-workspace .community-summary .home-progress-ring strong{font-size:23px}
+.personal-workspace .community-summary .home-progress-label{font-size:11px;gap:4px}
+.personal-workspace .community-summary .home-progress p,.personal-workspace .community-summary .home-empty,.personal-workspace .community-summary .home-target{font-size:12px}
+.personal-workspace .community-summary .home-text-link{font-size:12px}
+.personal-workspace .community-services{grid-template-columns:repeat(3,minmax(0,1fr))}
+.personal-workspace .community-prayers{padding:17px 14px}
+.prayer-card-top h3{font-size:16px}
+.next-prayer span{font-size:18px}
+.personal-workspace .community-updates{padding:16px 13px}
+.personal-workspace .community-updates p{font-size:12px}
+.personal-workspace .community-blood-banner{padding:17px 14px}
+.workspace-bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr));justify-content:normal}
+.workspace-bottom-nav button{min-width:0;width:auto}
+.personal-workspace .community-explore .home-card-heading h3{font-size:17px}
+.personal-workspace .community-explore .home-card-heading button{font-size:11px}
+.personal-workspace .community-panel .home-card-heading{flex-wrap:wrap}
+.personal-workspace .community-home .home-welcome .home-profile-link{display:none}
+}
+
+@media(max-width:350px){.personal-workspace .community-summary{grid-template-columns:1fr}
+.prayer-times strong{font-size:13px}
+}
