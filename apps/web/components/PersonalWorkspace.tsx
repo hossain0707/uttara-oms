@@ -326,7 +326,7 @@ export default function PersonalWorkspace() {
         onTouchStart={event=>{const touch=event.touches[0];touchStart.current=touch?{x:touch.clientX,y:touch.clientY}:null;}}
         onTouchEnd={event=>{const start=touchStart.current,touch=event.changedTouches[0];touchStart.current=null;if(start&&touch&&start.x-touch.clientX>72&&Math.abs(start.y-touch.clientY)<48)closeMenu();}}
         onTouchCancel={()=>{touchStart.current=null;}}>
-        <div className="workspace-drawer-header"><div className="workspace-drawer-brand"><BrandLogo/><h2 id="workspace-menu-title">Jamat Uttara Model</h2></div><button type="button" className="workspace-drawer-close" aria-label="Close workspace menu" onClick={closeMenu}><span className="workspace-close-mark" aria-hidden="true">×</span></button></div>
+        <div className="workspace-drawer-header"><div className="workspace-drawer-brand"><BrandLogo/><h2 id="workspace-menu-title">Jamat Uttara Model</h2></div><button type="button" className="workspace-drawer-close" aria-label="Close workspace menu" onClick={closeMenu}><span aria-hidden="true"><BrandLogo/></span></button></div>
         <nav className="workspace-side-menu" aria-label="Workspace sections"><span className="workspace-nav-caption">Personal workspace</span>
           <button type="button" aria-current={tab==="profile"?"page":undefined} onClick={()=>navigateMobile("profile")}><UserRound size={20}/><span>My profile</span></button>
           <button type="button" className={tab==="reports"?"workspace-reports-active":undefined} aria-expanded={reportsExpanded} aria-controls="workspace-report-menu" onClick={()=>setReportsExpanded(v=>!v)}><NotebookPen size={20}/><span>Reports</span>{reportsExpanded?<ChevronDown size={18}/>:<ChevronRight size={18}/>}</button>
