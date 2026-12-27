@@ -5,7 +5,7 @@ import {reportToday,type PersonalReport} from '@/lib/report-book';
 afterEach(cleanup);
 it('derives progress from saved report entries and connects report shortcuts',()=>{
  const month=reportToday().slice(0,7);
- const report={id:'synthetic',month:month+'-01',version:1,status:'DRAFT',entries:[{day:month+'-01'}],summary:'',totals:{literature:8},review_note:null,entered_days:1} as PersonalReport;
+ const report={id:'synthetic',month:month+'-01',version:1,status:'DRAFT',entries:[{day:month+'-01',notes:'',prayers:0,quran:0,hadith:0,literature:8,organization:0}],summary:'',totals:{literature:8},review_note:null,entered_days:1} satisfies PersonalReport;
  const navigate=vi.fn();
  render(<WorkspaceHome activeTab="home" name="Synthetic owner" reports={[report]} goals={[{metric:'literature',target:20}]} onNavigate={navigate} onRequestBlood={vi.fn()}/>);
  const progress=screen.getByRole('progressbar',{name:'Saved report days this month'});
