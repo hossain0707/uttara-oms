@@ -39,3 +39,77 @@
 .master-console .panel{margin-top:22px}.master-search{flex:1;min-width:230px}.master-pagination{margin-top:20px}.master-grant{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #e3ece7}.master-grant span{flex:1;min-width:200px}.master-account-detail h3{margin-top:22px}.master-console form{margin-top:18px}.danger-btn{background:#9d302d;color:#fff;border:1px solid #9d302d;border-radius:9px;padding:10px 16px;font-weight:600;cursor:pointer}.danger-btn:disabled{opacity:.5;cursor:not-allowed}.security-confirm{border:2px solid #83b49e;box-shadow:0 8px 30px #164b3818}.master-console .master-actions{display:flex;gap:12px;flex-wrap:wrap}
 
 .registered-overview{margin-bottom:28px}.registration-totals{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:22px 0}.registration-totals strong{display:block;font-size:28px;color:#175941}.registration-totals span{display:block;font-size:14px;color:#5b7568;margin-top:6px}.registered-categories{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.registered-categories article{border:1px solid #dce7e1;border-radius:12px;padding:18px;background:#f5faf7}.registered-categories article strong{display:block;font-size:26px;margin:10px 0;color:#175941}.registered-categories article small{font-size:12px;color:#617b6e}.confirmation-summary{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-top:24px}.confirmation-summary p{max-width:680px}.registration-notice{background:#eef7f2;border:1px solid #bcd7c9;border-radius:12px;padding:18px;margin:18px 0}.membership-form{border-top:1px solid #dce7e1;padding-top:20px}.membership-form .checkbox-row{display:flex;align-items:flex-start;gap:10px;margin:15px 0}.membership-form .checkbox-row input{margin-top:5px;flex-shrink:0}@media(max-width:800px){.registered-categories{grid-template-columns:repeat(2,minmax(0,1fr))}.registration-totals{grid-template-columns:1fr;gap:14px}}
+
+/* Accessible interface refinement: preserve sidebar and application behavior. */
+:root{--muted:#52685c;--border:#dce6df}
+body{line-height:1.55;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:3px solid #30866b;outline-offset:3px}
+button:disabled{cursor:not-allowed;opacity:.55}
+.main-area button,.personal-shell button,body>aside button{min-height:42px}
+.main-area button:not([class]),.personal-header button,body>aside button{border:1px solid #cfddd4;border-radius:10px;padding:10px 16px;background:white;color:#245d48;font-weight:650}
+.primary-btn,.secondary-btn,.danger-btn{min-height:44px;font-size:13px;border-radius:11px;transition:background .15s,box-shadow .15s}
+.primary-btn{box-shadow:0 3px 8px #153c3214}
+.secondary-btn:hover:not(:disabled){background:#edf6f0;border-color:#9abca9}
+.danger-btn:hover:not(:disabled){background:#842925}
+.input,.select,.textarea{min-height:46px;width:100%;font-size:14px;border-color:#cbd9d0}
+input[type=checkbox]{accent-color:#227e61;width:18px;height:18px;flex-shrink:0}
+.form-field label{font-size:13px;color:#354f40}
+.content{padding-top:32px}
+.page-header h1{font-size:30px;line-height:1.25;letter-spacing:-.8px}
+.page-header p:not(.eyebrow),.subhead,.hint{font-size:13px;color:#52685c}
+.panel{padding:26px;border-radius:16px;box-shadow:0 4px 18px #163c3205}
+.panel h2{font-size:19px;line-height:1.4}
+.section-title{gap:16px;flex-wrap:wrap}
+.toolbar{gap:10px}
+.table-wrap{border-radius:12px;border:1px solid #e2eae5}
+.data-table th{padding:15px 16px;color:#4d6758;background:#f0f5f2;font-size:11px}
+.data-table td{padding:16px;font-size:13px;line-height:1.6}
+.data-table td:first-child{overflow-wrap:anywhere}
+.data-table button{min-height:38px;padding:8px 12px;border:1px solid #d2e2d8;border-radius:8px;background:#f3f9f5;white-space:nowrap}
+.pill{font-size:11px}
+.master-banner{padding:20px 24px}
+.master-banner h2{font-size:24px}
+.master-banner p{font-size:13px}
+.master-console nav[aria-label="Master Admin sections"]{border:1px solid #dce6df;gap:8px}
+.master-console .toolbar[aria-label="Account categories"]{padding-bottom:8px;border-bottom:1px solid #e4ece6}
+.master-pagination{justify-content:space-between;font-size:13px}
+.master-account-detail{border-top:3px solid #227e61}
+.personal-header{gap:14px;padding:16px 28px}
+.personal-workspace>h1{font-size:28px;letter-spacing:-.6px;margin-bottom:8px}
+.personal-workspace>p{color:#52685c;max-width:700px}
+.personal-tabs{background:#eaf1ed;padding:6px;border-radius:14px;gap:6px}
+.personal-workspace .personal-tabs button{border:0!important;background:transparent;border-radius:10px;min-height:46px;flex:1;font-size:13px;font-weight:650;color:#345645}
+.personal-workspace .personal-tabs button[aria-selected=true]{background:#fff!important;color:#14563c!important;box-shadow:0 2px 8px #153c3214}
+.alert,.success-msg{font-size:13px;line-height:1.65}
+.auth-card .primary-btn+.primary-btn{margin-top:10px}
+@media(max-width:850px){
+ .content{padding:24px 16px 40px}
+ .topbar{height:64px}
+ .breadcrumb{font-size:12px}
+ .panel{padding:20px}
+ .form-actions{flex-wrap:wrap}
+ .form-actions>.primary-btn,.form-actions>.secondary-btn{flex:1}
+ .personal-header strong{font-size:15px}
+ .personal-header span{font-size:12px;max-width:100%;overflow-wrap:anywhere}
+ .master-banner p{line-height:1.6}
+}
+@media(max-width:520px){
+ .input,.select,.textarea{font-size:16px}
+ .personal-tabs{display:grid;grid-template-columns:1fr 1fr}
+ .personal-workspace .personal-tabs button{font-size:12px;padding:10px 8px}
+ .personal-tabs button:last-child{grid-column:1/-1}
+ .toolbar>.form-field{width:100%;min-width:0}
+ .master-search{min-width:0}
+ .master-stats{gap:10px}
+ .master-stats>div{padding:16px}
+ .master-stats span{font-size:12px}
+ .master-banner{gap:12px;padding:18px}
+ .master-banner h2{font-size:21px}
+ .master-overline{font-size:10px}
+ .master-pagination{gap:8px}
+ .master-pagination button{font-size:11px;padding:9px}
+ .auth-card{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
