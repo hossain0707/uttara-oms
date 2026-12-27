@@ -95,8 +95,10 @@ def test_delete_workspace_is_guarded_permanent_and_preserves_history(context,mon
     c,h,w,unit=setup_owner(context)
     member=c.post('/api/v1/members',json=make_body(unit.id)).json()
     target=w['editor'];base=f'/api/v1/master/accounts/{target.id}'
+    from app.models import CommunityPost
     with h['session_factory']() as db:
         db.add(PersonalProfile(user_id=target.id,member_id=UUID(member['id']),details_encrypted=pack({'full_name':'Private Name','identity_number':'1234567890','consent':True}),goals_encrypted=pack({'items':[{'metric':'prayers','target':140}]})))
+        db.add(CommunityPost(creator_id=target.id,recipient_id=target.id,kind='TASK',content_encrypted=pack({'title':'Private task'})))
         db.add(PersonalReport(user_id=target.id,month=date(2020,1,1),content_encrypted=pack({'entries':[{'notes':'Private notes'}]}),version=1))
         policy.event(db,w['admin'],policy.REQUEST_EVENT,target.id,{'until':None,'reason':'Legacy synthetic','previous':None})
         db.add(AccessRequest(auth_sub=str(target.id),email=target.email,role='THANA_ADMIN',operation='GRANT',requested_by=w['admin2'].id))
@@ -114,6 +116,8 @@ def test_delete_workspace_is_guarded_permanent_and_preserves_history(context,mon
     assert c.get('/api/v1/master/requests?kind=access').json()['total']==0
     assert c.get('/api/v1/master/requests?kind=security').json()['total']==0
     with h['session_factory']() as db:
+        task=db.query(CommunityPost).filter_by(recipient_id=target.id).one()
+        assert task.archived and 'Private task' not in str(unpack(task.content_encrypted))
         assert not db.get(AppUser,target.id).active
         assert db.get(PersonalProfile,target.id).details_encrypted is None
         report=db.query(PersonalReport).filter_by(user_id=target.id).one()

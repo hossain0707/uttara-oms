@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func
 from ..auth import Actor, current_actor
 from ..database import get_db
-from ..models import AppUser, RoleGrant, AuditLog, OrgNode, AccessRequest, ChangeRequest, Member, PersonalProfile, PersonalReport
+from ..models import AppUser, RoleGrant, AuditLog, OrgNode, AccessRequest, ChangeRequest, Member, PersonalProfile, PersonalReport, CommunityPost
 from ..schemas import InputModel
 from ..policies import is_thana_admin, lock_organization
 from .. import security_policy as policy
@@ -342,7 +342,8 @@ def deletion_state(db, user):
     reports = db.query(PersonalReport).filter(PersonalReport.user_id == user.id).order_by(PersonalReport.id).all()
     grants = db.query(RoleGrant).filter(RoleGrant.user_id == user.id).all()
     value = [str(user.id), user.email, user.active, roles_version(grants), profile.version if profile else 0,
-             [(str(r.id), r.version) for r in reports]]
+             [(str(r.id), r.version) for r in reports],
+             [(str(t.id),t.version) for t in db.query(CommunityPost).filter(CommunityPost.recipient_id==user.id).order_by(CommunityPost.id).all()]]
     revision = hashlib.sha256(json.dumps(value, separators=(",", ":")).encode()).hexdigest()
     return profile, reports, grants, revision
 
@@ -390,6 +391,10 @@ def delete_workspace(user_id: UUID, body: DeleteWorkspace, actor: Actor = Depend
         report.review_note_encrypted = None
         report.status = "DRAFT"
         report.version += 1
+    for task in db.query(CommunityPost).filter(CommunityPost.recipient_id == user.id).all():
+        task.content_encrypted = pack({"title": "Deleted task"})
+        task.archived = True
+        task.version += 1
     user.active = False
     user.email = "deleted-" + str(user.id) + "@deleted.invalid"
     for request in db.query(AccessRequest).filter(AccessRequest.auth_sub == user.auth_sub).all():

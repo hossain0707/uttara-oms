@@ -186,3 +186,20 @@ class BloodRequest(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, nullable=False)
     version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     __table_args__ = (Index("ix_blood_requests_status_needed", "status", "needed_at"),)
+
+
+class CommunityPost(Base):
+    __tablename__ = "community_posts"
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uid)
+    creator_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("app_users.id"), nullable=False)
+    recipient_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("app_users.id"))
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    content_encrypted: Mapped[str] = mapped_column(Text, nullable=False)
+    published: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    archived: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    completed: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    starts_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, nullable=False)
+    version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    __table_args__ = (Index("ix_community_kind_published", "kind", "published", "archived"), Index("ix_community_recipient", "recipient_id"))

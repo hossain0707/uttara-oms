@@ -13,7 +13,7 @@ from uuid import UUID
 from .models import AppUser, AuditLog
 from .config import settings
 from .database import get_db
-from .routes import access, approvals, members, organization, reports, personal, master, directory, confirmation, blood
+from .routes import access, approvals, members, organization, reports, personal, master, directory, confirmation, blood, community
 
 app = FastAPI(title="Uttara OMS API", version="0.1.0",
               docs_url=None if settings().environment == "production" else "/docs",
@@ -24,6 +24,7 @@ app.add_middleware(CORSMiddleware, allow_origins=settings().allowed_origins,
                    allow_headers=["Authorization", "Content-Type"],
                    expose_headers=["Content-Disposition"])
 
+app.include_router(community.router, prefix="/api/v1")
 app.include_router(blood.router, prefix="/api/v1")
 app.include_router(confirmation.router, prefix="/api/v1")
 app.include_router(directory.router, prefix="/api/v1")
@@ -46,7 +47,7 @@ def ready(db: Session = Depends(get_db)):
     try:
         db.execute(text("SELECT 1"))
         version = db.execute(text("SELECT version_num FROM alembic_version")).scalar_one_or_none()
-        if version not in {"0005_personal_workspace", "0006_blood_bank"}:
+        if version not in {"0006_blood_bank", "0007_community_home"}:
             return JSONResponse(status_code=503, content={"status": "not_ready"})
     except SQLAlchemyError:
         return JSONResponse(status_code=503, content={"status": "not_ready"})
