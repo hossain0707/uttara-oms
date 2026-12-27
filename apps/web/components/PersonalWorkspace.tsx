@@ -73,6 +73,8 @@ const today = () =>
     day: "2-digit",
   }).format(new Date());
 export default function PersonalWorkspace() {
+  const [reportSection,setReportSection]=useState("daily");
+  const [reportsExpanded,setReportsExpanded]=useState(true);
   const [editingProfile, setEditingProfile] = useState(false);
   const [tab, setTab] = useState("profile"),
     [profile, setProfile] = useState<Profile | null>(null),
@@ -260,12 +262,14 @@ export default function PersonalWorkspace() {
   );
   return (
     <section className="personal-workspace">
-      <h1>My workspace</h1>
-      <p>
+      <div className="workspace-mobile-heading">My workspace</div>
+      <h1 className="workspace-desktop-intro">My workspace</h1>
+      <p className="workspace-desktop-intro">
         Your private profile, reports and targets. Organizational records
         require a separately approved role.
       </p>
       <button disabled={busy} onClick={() => {if(window.confirm("Reload saved workspace data? Unsaved edits will be discarded.")) {setNotice(""); void load();}}}>Reload saved data</button>
+      <div className="mobile-workspace-layout"><nav className="workspace-side-menu" aria-label="Workspace sections"><button type="button" aria-current={tab==="profile"?"page":undefined} onClick={()=>setTab("profile")}>Profile</button><button type="button" aria-expanded={reportsExpanded} onClick={()=>{setReportsExpanded(v=>!v);setTab("reports");}}>Reports {reportsExpanded?"▾":"▸"}</button>{reportsExpanded&&<div className="workspace-submenu">{[["daily","Daily report"],["monthly","Monthly report"],["evaluation","Evaluation"],["ledger","Daily history"]].map(([key,label])=><button type="button" key={key} aria-current={tab==="reports"&&reportSection===key?"page":undefined} onClick={()=>{setTab("reports");setReportSection(key);}}>{label}</button>)}</div>}<button type="button" aria-current={tab==="targets"?"page":undefined} onClick={()=>setTab("targets")}>Targets &amp; books</button><button type="button" aria-current={tab==="library"?"page":undefined} onClick={()=>setTab("library")}>Library</button><button type="button" aria-current={tab==="access"?"page":undefined} onClick={()=>setTab("access")}>Permissions</button></nav><div className="workspace-selected-content">
       <div className="personal-tabs" role="tablist" aria-label="My workspace">
         {[
           ["profile", "My profile"],
@@ -397,7 +401,7 @@ export default function PersonalWorkspace() {
               <div className="profile-form-actions"><button className="primary-btn" disabled={busy}>Save my profile</button>{profile.details.full_name&&<button type="button" className="secondary-btn" disabled={busy} onClick={()=>{setDetails(d=>({...empty,...profile.details,books:d.books}));setEditingProfile(false);setNotice("");}}>Cancel editing</button>}</div>
             </form>
           )}
-          {tab === "reports" && <ReportingBook month={month} onMonth={setMonth} day={day} onDay={chooseDay} entries={entries} values={values}
+          {tab === "reports" && <ReportingBook mobileSection={reportSection} month={month} onMonth={setMonth} day={day} onDay={chooseDay} entries={entries} values={values}
               onValue={(key,value)=>{setValues(v=>({...v,[key]:value}));setEntryDirty(true);}} notes={notes} onNotes={value=>{setNotes(value);setEntryDirty(true);}}
               summary={summary} onSummary={setSummary} reflection={reflection} onReflection={(key,value)=>setReflection(old=>({...old,[key]:value}))} selected={selected} goals={selected?.goals ?? profile.goals}
               editable={editable} busy={busy} consent={consent} onConsent={setConsent} profileConsented={!!profile.details.consent}
@@ -589,6 +593,6 @@ export default function PersonalWorkspace() {
           )}
         </>
       )}
-    </section>
+    </div></div></section>
   );
 }
