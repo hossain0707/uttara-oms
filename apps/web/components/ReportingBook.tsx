@@ -1,9 +1,11 @@
 'use client';
 import {useState,type FormEvent} from 'react';
 import {BookOpen,NotebookPen,BarChart3,Save,Send,Download,ShieldCheck,Check,Leaf} from 'lucide-react';
-import {dailyReportFields as metrics,reflectionFields,reportToday,reportDate,bnNumber,activityTotals,activityReportedDays,type Reflections,type ReportEntry,type ReportGoal,type PersonalReport} from '@/lib/report-book';
+import {dailyReportFields,reflectionFields,reportToday,reportDate,bnNumber,activityTotals,activityReportedDays,type Reflections,type ReportEntry,type ReportGoal,type PersonalReport} from '@/lib/report-book';
 import './ReportingBook.css';
 type Props={reflection:Reflections;onReflection:(key:keyof Reflections,value:string)=>void;month:string;onMonth:(v:string)=>void;day:string;onDay:(v:string)=>void;entries:ReportEntry[];values:Record<string,string>;onValue:(key:string,value:string)=>void;notes:string;onNotes:(s:string)=>void;summary:string;onSummary:(s:string)=>void;selected:PersonalReport|undefined;goals:ReportGoal[];editable:boolean;busy:boolean;consent:boolean;onConsent:(b:boolean)=>void;profileConsented:boolean;reviewerAssigned:boolean;entryDirty:boolean;dirty:boolean;onAdd:(e:FormEvent)=>void;onRemove:(day:string)=>void;onSave:(submit:boolean)=>void;onDownload:(ext:'pdf'|'xlsx')=>void};
+// Retain legacy values in saved reports; omit these retired fields from report views.
+const metrics=dailyReportFields.filter(m=>!['congregational_prayers','quran','organization'].includes(m.key));
 const statuses:Record<string,string>={DRAFT:'খসড়া',RETURNED:'সংশোধনের জন্য ফেরত',SUBMITTED:'পর্যালোচনাধীন',REVIEWED:'পর্যালোচিত'};
 export default function ReportingBook(p:Props){
  const [pending,setPending]=useState<{kind:'day'|'month';value:string}|null>(null),[confirmSubmit,setConfirmSubmit]=useState(false),[prayerError,setPrayerError]=useState('');
