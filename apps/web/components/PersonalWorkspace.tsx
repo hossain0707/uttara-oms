@@ -319,7 +319,7 @@ export default function PersonalWorkspace() {
         Your private profile, reports and targets. Organizational records
         require a separately approved role.
       </p>
-      <div className="workspace-mobile-toolbar" ref={toolbarRef}>
+      <div className={"workspace-mobile-toolbar "+(tab==="home"?"workspace-home-toolbar":"")} ref={toolbarRef}>
         <button type="button" className="workspace-menu-toggle" ref={menuTriggerRef} aria-label="Open workspace menu" aria-expanded={menuOpen} aria-controls="workspace-menu" onClick={openMenu}><Menu size={24}/></button>
         <div className="workspace-current-section">{tab==="home"?<div className="workspace-home-brand"><BrandLogo/><strong>Jamat Uttara Model</strong></div>:<strong>{tab==="reports"?(reportSections.find(([key])=>key===reportSection)?.[1]||"Reports"):sectionLabels[tab]}</strong>}</div>
         <button type="button" className="workspace-refresh" aria-label="Reload saved data" title="Reload saved data" disabled={busy} onClick={reloadSaved}><RefreshCw size={19}/><span>Reload saved data</span></button>
