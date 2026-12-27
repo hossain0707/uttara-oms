@@ -87,7 +87,7 @@ const today = () =>
   }).format(new Date());
 export default function PersonalWorkspace() {
   const [accountEmail,setAccountEmail]=useState("");
-  useEffect(()=>{let active=true;authClient().auth.getSession().then(({data})=>{if(active)setAccountEmail(data.session?.user.email||"");}).catch(()=>{});return()=>{active=false;};},[]);
+  useEffect(()=>{let active=true;authClient().auth.getSession().then(({data})=>{if(active)setAccountEmail(data.session?.user?.email||"");}).catch(()=>{});return()=>{active=false;};},[]);
   async function drawerSignOut(){try{const {error}=await authClient().auth.signOut();if(error)throw error;window.location.assign("/");}catch{setNotice("Could not sign out. Please try again.");closeMenu();}}
   const [bloodRequest,setBloodRequest]=useState(false);
   const [reportSection,setReportSection]=useState("daily");
@@ -99,7 +99,7 @@ export default function PersonalWorkspace() {
   const touchStart=useRef<{x:number;y:number}|null>(null);
   const reportSections=[["daily","Daily report"],["monthly","Monthly report"],["evaluation","Evaluation"],["ledger","Daily history"]];
   const sectionLabels:Record<string,string>={home:"Home",blood:"Blood Bank",profile:"My profile",targets:"Targets & books",library:"Library & syllabus",access:"Request permissions"};
-  function closeMenu() { menuRef.current?.close(); setMenuOpen(false); }
+  function closeMenu() { if(menuRef.current?.open)menuRef.current.close(); setMenuOpen(false); }
   function openMenu() {
     const dialog=menuRef.current;
     if(!dialog || dialog.open) return;
