@@ -7,7 +7,7 @@ services:
     plan: free
     region: singapore
     repo: https://github.com/hossain0707/uttara-oms
-    branch: hardening/production-foundation
+    branch: main
     autoDeployTrigger: off
     dockerfilePath: ./apps/api/Dockerfile
     dockerContext: ./apps/api

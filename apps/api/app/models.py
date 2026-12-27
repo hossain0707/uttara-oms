@@ -172,3 +172,17 @@ class PersonalReport(Base):
     review_note_encrypted: Mapped[str | None] = mapped_column(Text)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, nullable=False)
     __table_args__ = (UniqueConstraint("user_id", "month", name="uq_personal_report_user_month"),)
+
+
+class BloodRequest(Base):
+    __tablename__ = "blood_requests"
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uid)
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("app_users.id"), nullable=False)
+    blood_group: Mapped[str] = mapped_column(String(3), nullable=False)
+    area: Mapped[str] = mapped_column(String(160), nullable=False)
+    content_encrypted: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(String(16), default="OPEN", nullable=False)
+    needed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, nullable=False)
+    version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    __table_args__ = (Index("ix_blood_requests_status_needed", "status", "needed_at"),)

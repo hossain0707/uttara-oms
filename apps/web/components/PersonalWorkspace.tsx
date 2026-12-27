@@ -5,6 +5,7 @@ import SearchSelect from './SearchSelect';
 import AddressFields from './AddressFields';
 import catalogs from '@/data/catalogs.json';
 import ProfileCard from './ProfileCard';
+import BloodBank from './BloodBank';
 import {prepareProfilePhoto} from '@/lib/profile-photo';
 import Library from './Library';
 import ReportingBook from './ReportingBook';
@@ -13,6 +14,10 @@ import { api, downloadPersonalReport } from "@/lib/api";
 export const metrics = reportMetrics;
 type Book = { title: string; total_pages: number; completed_pages: number };
 type Details = {
+  blood_group: string;
+  donor_listed: boolean;
+  donor_area: string;
+  donor_availability: string;
   photo: string;
   identity_type: "" | "NID";
   identity_number: string;
@@ -46,6 +51,10 @@ type Node = {
   name: string;
 };
 const empty: Details = {
+  blood_group: "",
+  donor_listed: false,
+  donor_area: "",
+  donor_availability: "CONTACT_FIRST",
   photo: "",
   identity_type: "",
   identity_number: "",
@@ -82,7 +91,7 @@ export default function PersonalWorkspace() {
   const menuTriggerRef=useRef<HTMLButtonElement>(null);
   const touchStart=useRef<{x:number;y:number}|null>(null);
   const reportSections=[["daily","Daily report"],["monthly","Monthly report"],["evaluation","Evaluation"],["ledger","Daily history"]];
-  const sectionLabels:Record<string,string>={profile:"My profile",targets:"Targets & books",library:"Library & syllabus",access:"Request permissions"};
+  const sectionLabels:Record<string,string>={blood:"Blood Bank",profile:"My profile",targets:"Targets & books",library:"Library & syllabus",access:"Request permissions"};
   function closeMenu() { menuRef.current?.close(); setMenuOpen(false); }
   function openMenu() {
     const dialog=menuRef.current;
@@ -313,7 +322,7 @@ export default function PersonalWorkspace() {
         onTouchEnd={event=>{const start=touchStart.current,touch=event.changedTouches[0];touchStart.current=null;if(start&&touch&&start.x-touch.clientX>72&&Math.abs(start.y-touch.clientY)<48)closeMenu();}}
         onTouchCancel={()=>{touchStart.current=null;}}>
         <div className="workspace-drawer-header"><div><span>Jamat Uttara Model</span><h2 id="workspace-menu-title">My workspace</h2></div><button type="button" className="workspace-drawer-close" aria-label="Close workspace menu" onClick={closeMenu}><X size={23}/></button></div>
-        <nav className="workspace-side-menu" aria-label="Workspace sections">
+        <nav className="workspace-side-menu" aria-label="Workspace sections"><button type="button" aria-current={tab==="blood"?"page":undefined} onClick={()=>navigateMobile("blood")}><span>Blood Bank</span></button>
           <button type="button" aria-current={tab==="profile"?"page":undefined} onClick={()=>navigateMobile("profile")}><UserRound size={20}/><span>My profile</span></button>
           <button type="button" className={tab==="reports"?"workspace-reports-active":undefined} aria-expanded={reportsExpanded} aria-controls="workspace-report-menu" onClick={()=>setReportsExpanded(v=>!v)}><NotebookPen size={20}/><span>Reports</span>{reportsExpanded?<ChevronDown size={18}/>:<ChevronRight size={18}/>}</button>
           <div id="workspace-report-menu" className="workspace-submenu" hidden={!reportsExpanded}>
@@ -332,6 +341,7 @@ export default function PersonalWorkspace() {
           ["targets", "Targets & books"],
           ["library", "Library & syllabus"],
           ["access", "Request permissions"],
+          ["blood", "Blood Bank"],
         ].map(([id, label]) => (
           <button
             key={id}
@@ -343,6 +353,7 @@ export default function PersonalWorkspace() {
           </button>
         ))}
       </div>
+      {tab === "blood" && <BloodBank onProfile={()=>{setTab("profile");setEditingProfile(true);}}/>}
       {tab === "library" && <Library books={details.books} canAdd={!!profile?.details.consent && !busy} onAdd={book=>setDetails(d=>({...d,books:[...d.books,book]}))} onManage={()=>setTab("targets")} />}
       {notice && (
         <div className={notice.includes("saved.") ? "success-msg" : "alert"} role="status">
@@ -376,6 +387,8 @@ export default function PersonalWorkspace() {
                 {field("full_name", "Full name")}
                 {field("father_name", "Father’s name")}
                 {field("phone", "Mobile number", "tel")}
+                <label className="form-field">Blood group<select className="select" value={details.blood_group} onChange={e=>setDetails(d=>({...d,blood_group:e.target.value}))}><option value="">Don’t know / not provided</option>{["A+","A-","B+","B-","AB+","AB-","O+","O-"].map(g=><option key={g}>{g}</option>)}</select></label>
+                <fieldset className="address-fields"><legend>Blood donor directory</legend><label className="checkbox-row"><input type="checkbox" checked={details.donor_listed} onChange={e=>setDetails(d=>({...d,donor_listed:e.target.checked}))}/>List me as a blood donor and share my name, blood group, donor area and phone with signed-in users.</label><label>Donor area<input className="input" maxLength={160} value={details.donor_area} onChange={e=>setDetails(d=>({...d,donor_area:e.target.value}))}/></label><label>Availability<select className="select" value={details.donor_availability} onChange={e=>setDetails(d=>({...d,donor_availability:e.target.value}))}><option value="CONTACT_FIRST">Contact first</option><option value="AVAILABLE">Available</option><option value="UNAVAILABLE">Temporarily unavailable</option></select></label><p className="hint">Save your profile to update the directory. Uncheck donor listing at any time to remove your contact listing.</p></fieldset>
                 <div className="form-field full"><label htmlFor="identity_number">Bangladesh National ID (NID) number</label><input id="identity_number" className="input" inputMode="numeric" maxLength={17} placeholder="10, 13 or 17 digit NID number" value={details.identity_number || ""} onChange={e=>setDetails(d=>({...d,identity_type:e.target.value ? "NID" : "", identity_number:e.target.value.replace(/\\D/g,"")}))}/><p className="hint">Optional. Stored securely and visible only to you, the Master Admin and Thana Admin.</p></div>
                 <h3 className="form-field full">2. Occupation & responsibility</h3>
                 {field("occupation", "Occupation")}

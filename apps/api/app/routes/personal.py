@@ -67,6 +67,11 @@ class ProfileData(InputModel):
     # Compatibility input only; discarded, never returned or saved.
     identity_type: Literal["", "NID"] = ""
     identity_number: str = Field(default="", max_length=30)
+    blood_group: Literal["", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] = ""
+    donor_listed: bool = False
+    donor_area: str = Field(default="", max_length=160)
+    donor_availability: Literal["AVAILABLE", "CONTACT_FIRST", "UNAVAILABLE"] = "CONTACT_FIRST"
+    donor_updated_at: str = ""
     photo: str = Field(default="", max_length=160000)
     directory_sharing: bool = False
     full_name: str = Field(default="", max_length=200)
@@ -220,7 +225,7 @@ def private_profile(row):
 def reviewer_profile(row):
     # Sensitive identity/contact fields are excluded from reviewer responses.
     return {k: v for k, v in unpack(row.details_encrypted).items()
-            if k not in {"identity_number", "identity_type", "phone", "current_address", "permanent_address", "photo"}}
+            if k not in {"blood_group", "donor_listed", "donor_area", "donor_availability", "donor_updated_at", "identity_number", "identity_type", "phone", "current_address", "permanent_address", "photo"}}
 
 
 def report_view(row, profile):
@@ -290,6 +295,9 @@ def save_profile(
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     if body.section == "profile":
+        if details["donor_listed"] and not (details["blood_group"] and details["donor_area"] and details["phone"]):
+            raise HTTPException(422, "Add blood group, donor area and phone before joining the donor directory")
+        details["donor_updated_at"] = datetime.now(timezone.utc).isoformat()
         details["consent_at"] = datetime.now(timezone.utc).isoformat()
         details["consent_version"] = "personal-v3"
     if row is None:
