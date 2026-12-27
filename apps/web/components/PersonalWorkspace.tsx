@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Menu, X, UserRound, NotebookPen, BarChart3, BookOpen, ShieldCheck, ChevronDown, ChevronRight, RefreshCw } from "lucide-react";
+import { Menu, X, UserRound, NotebookPen, BarChart3, BookOpen, ShieldCheck, ChevronDown, ChevronRight, RefreshCw, Droplet, LogOut } from "lucide-react";
 import SearchSelect from './SearchSelect';
 import AddressFields from './AddressFields';
 import catalogs from '@/data/catalogs.json';
 import ProfileCard from './ProfileCard';
+import BrandLogo from './BrandLogo';
+import {authClient} from '@/lib/supabase';
 import BloodBank from './BloodBank';
 import {prepareProfilePhoto} from '@/lib/profile-photo';
 import Library from './Library';
@@ -83,6 +85,9 @@ const today = () =>
     day: "2-digit",
   }).format(new Date());
 export default function PersonalWorkspace() {
+  const [accountEmail,setAccountEmail]=useState("");
+  useEffect(()=>{let active=true;authClient().auth.getSession().then(({data})=>{if(active)setAccountEmail(data.session?.user.email||"");}).catch(()=>{});return()=>{active=false;};},[]);
+  async function drawerSignOut(){try{const {error}=await authClient().auth.signOut();if(error)throw error;window.location.assign("/");}catch{setNotice("Could not sign out. Please try again.");closeMenu();}}
   const [reportSection,setReportSection]=useState("daily");
   const [reportsExpanded,setReportsExpanded]=useState(true);
   const [menuOpen,setMenuOpen]=useState(false);
@@ -312,7 +317,7 @@ export default function PersonalWorkspace() {
       </p>
       <div className="workspace-mobile-toolbar" ref={toolbarRef}>
         <button type="button" className="workspace-menu-toggle" ref={menuTriggerRef} aria-label="Open workspace menu" aria-expanded={menuOpen} aria-controls="workspace-menu" onClick={openMenu}><Menu size={24}/></button>
-        <div className="workspace-current-section"><span>My workspace</span><strong>{tab==="reports"?(reportSections.find(([key])=>key===reportSection)?.[1]||"Reports"):sectionLabels[tab]}</strong></div>
+        <div className="workspace-current-section"><strong>{tab==="reports"?(reportSections.find(([key])=>key===reportSection)?.[1]||"Reports"):sectionLabels[tab]}</strong></div>
         <button type="button" className="workspace-refresh" aria-label="Reload saved data" title="Reload saved data" disabled={busy} onClick={reloadSaved}><RefreshCw size={19}/><span>Reload saved data</span></button>
       </div>
       <dialog id="workspace-menu" ref={menuRef} className="workspace-drawer" aria-labelledby="workspace-menu-title"
@@ -321,8 +326,8 @@ export default function PersonalWorkspace() {
         onTouchStart={event=>{const touch=event.touches[0];touchStart.current=touch?{x:touch.clientX,y:touch.clientY}:null;}}
         onTouchEnd={event=>{const start=touchStart.current,touch=event.changedTouches[0];touchStart.current=null;if(start&&touch&&start.x-touch.clientX>72&&Math.abs(start.y-touch.clientY)<48)closeMenu();}}
         onTouchCancel={()=>{touchStart.current=null;}}>
-        <div className="workspace-drawer-header"><div><span>Jamat Uttara Model</span><h2 id="workspace-menu-title">My workspace</h2></div><button type="button" className="workspace-drawer-close" aria-label="Close workspace menu" onClick={closeMenu}><X size={23}/></button></div>
-        <nav className="workspace-side-menu" aria-label="Workspace sections"><button type="button" aria-current={tab==="blood"?"page":undefined} onClick={()=>navigateMobile("blood")}><span>Blood Bank</span></button>
+        <div className="workspace-drawer-header"><div className="workspace-drawer-brand"><BrandLogo/><h2 id="workspace-menu-title">Jamat Uttara Model</h2></div><button type="button" className="workspace-drawer-close" aria-label="Close workspace menu" onClick={closeMenu}><X size={23}/></button></div>
+        <nav className="workspace-side-menu" aria-label="Workspace sections"><button type="button" aria-current={tab==="blood"?"page":undefined} onClick={()=>navigateMobile("blood")}><Droplet size={20}/><span>Blood Bank</span></button>
           <button type="button" aria-current={tab==="profile"?"page":undefined} onClick={()=>navigateMobile("profile")}><UserRound size={20}/><span>My profile</span></button>
           <button type="button" className={tab==="reports"?"workspace-reports-active":undefined} aria-expanded={reportsExpanded} aria-controls="workspace-report-menu" onClick={()=>setReportsExpanded(v=>!v)}><NotebookPen size={20}/><span>Reports</span>{reportsExpanded?<ChevronDown size={18}/>:<ChevronRight size={18}/>}</button>
           <div id="workspace-report-menu" className="workspace-submenu" hidden={!reportsExpanded}>
@@ -331,7 +336,7 @@ export default function PersonalWorkspace() {
           <button type="button" aria-current={tab==="targets"?"page":undefined} onClick={()=>navigateMobile("targets")}><BarChart3 size={20}/><span>Targets &amp; books</span></button>
           <button type="button" aria-current={tab==="library"?"page":undefined} onClick={()=>navigateMobile("library")}><BookOpen size={20}/><span>Library &amp; syllabus</span></button>
           <button type="button" aria-current={tab==="access"?"page":undefined} onClick={()=>navigateMobile("access")}><ShieldCheck size={20}/><span>Request permissions</span></button>
-        </nav>
+        </nav><div className="workspace-drawer-account"><span>{accountEmail}</span><button type="button" className="secondary-btn" onClick={()=>void drawerSignOut()}><LogOut size={18}/>Sign out</button></div>
       </dialog>
       <div className="mobile-workspace-layout"><div className="workspace-selected-content">
       <div className="personal-tabs" role="tablist" aria-label="My workspace">
