@@ -366,7 +366,7 @@ export default function PersonalWorkspace() {
         ))}
       </div>
       {profile&&<WorkspaceHome activeTab={tab} name={profile.details.full_name||""} photo={profile.details.photo} reports={reports} goals={profile.goals} onNavigate={navigateMobile} onRequestBlood={()=>{navigateMobile("blood");setBloodRequest(true);setBloodRequestAction(n=>n+1);}}/>}
-      {tab === "blood" && <BloodBank requestAction={bloodRequestAction} initialView={bloodRequest?"create":"home"} onProfile={()=>{setTab("profile");setEditingProfile(true);}}/>}
+      {tab === "blood" && <BloodBank requestAction={bloodRequest?bloodRequestAction:0} initialView={bloodRequest?"create":"home"} onProfile={()=>{setTab("profile");setEditingProfile(true);}}/>}
       {tab === "library" && <Library books={details.books} canAdd={!!profile?.details.consent && !busy} onAdd={book=>setDetails(d=>({...d,books:[...d.books,book]}))} onManage={()=>setTab("targets")} />}
       {notice && (
         <div className={notice.includes("saved.") ? "success-msg" : "alert"} role="status">
