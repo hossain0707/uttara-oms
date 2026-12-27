@@ -68,7 +68,7 @@ export default function Shell({ title, subtitle, children }: {title: string; sub
             }
             if (active && requestGeneration === generation) {setIdentity(me); setIssue("");}
           }
-          catch (err) {if (active && requestGeneration === generation) {setIssue(err instanceof Error ? err.message : "Access denied");setConnectionIssue(err instanceof ConnectionError||(err instanceof ApiError&&[429,502,503,504].includes(err.status)));}}
+          catch (err) {if (active && requestGeneration === generation) {setIssue(err instanceof Error ? err.message : "Access denied");setConnectionIssue(err instanceof Error&&(err.name==="ConnectionError"||("status" in err&&[429,502,503,504].includes(Number(err.status)))));}}
         }
         if (active && requestGeneration === generation) setPending(false);
       };
