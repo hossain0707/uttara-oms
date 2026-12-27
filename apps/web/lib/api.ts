@@ -30,10 +30,17 @@ export type Dashboard = {
 
 const base = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
 
+export class ApiError extends Error {
+  constructor(message: string, public status: number) { super(message); this.name = "ApiError"; }
+}
+export class ConnectionError extends Error {
+  constructor() { super("Unable to connect securely. Please retry in a moment."); this.name = "ConnectionError"; }
+}
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
   const {data} = await authClient().auth.getSession();
   if (!data.session?.access_token) throw new Error("Please sign in again");
-  const response = await fetch(base + "/api/v1" + path, {
+  let response: Response;
+  try { response = await fetch(base + "/api/v1" + path, {
     ...options,
     cache: "no-store",
     headers: {
@@ -42,13 +49,14 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
       ...(options.headers || {}),
     },
   });
+  } catch { throw new ConnectionError(); }
   if (!response.ok) {
     let message = "Request failed (" + response.status + ")";
     try { const detail = (await response.json()).detail; if (detail) message = typeof detail === "string" ? detail : Array.isArray(detail) ? detail.map((issue: {loc?: (string | number)[]; msg?: string}) => {
       const location = (issue.loc || []).filter((part) => part !== "body" && part !== "details").map((part) => typeof part === "number" ? `#${part + 1}` : part.replaceAll("_", " ")).join(" → ");
       return `${location ? location + ": " : ""}${issue.msg || "Check this value"}`;
     }).join("; ") : "Please check your entries and try again."; } catch {}
-    throw new Error(message);
+    throw new ApiError(message, response.status);
   }
   return response.json() as Promise<T>;
 }
