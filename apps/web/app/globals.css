@@ -114,33 +114,51 @@ input[type=checkbox]{accent-color:#227e61;width:18px;height:18px;flex-shrink:0}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
-/* Phone split workspace: desktop navigation remains unchanged. */
-.workspace-side-menu,.workspace-mobile-heading{display:none}
+/* Phone workspace: full-width content and a modal navigation drawer. */
+.workspace-drawer,.workspace-menu-toggle,.workspace-current-section,.workspace-refresh svg{display:none}
+.workspace-mobile-toolbar{display:contents}
 .workspace-selected-content{min-width:0}
 @media(max-width:600px){
- .personal-header{padding:10px 12px;gap:8px;flex-wrap:wrap}
- .personal-header .brand-emblem{width:28px;height:34px}
- .personal-header strong{font-size:12px;flex:1}
- .personal-header span{font-size:10px;max-width:65%;margin:0}
- .personal-header button{min-height:32px;padding:5px 9px;font-size:11px}
- .personal-shell>.content{padding:12px 0 24px}
- .workspace-desktop-intro,.personal-workspace>.personal-tabs{display:none}
- .workspace-mobile-heading{display:block;font-size:17px;font-weight:700;padding:0 12px 10px}
- .personal-workspace>button{margin:0 12px 12px;font-size:11px!important;min-height:32px}
- .mobile-workspace-layout{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:start}
- .workspace-side-menu{display:flex;flex-direction:column;gap:5px;position:sticky;top:0;max-height:100dvh;overflow-y:auto;padding:10px 6px;background:#eaf2e9;border-right:1px solid #d7e2d4;min-height:75dvh}
- .personal-workspace .workspace-side-menu button{width:100%;text-align:left;padding:10px 7px!important;font-size:12px;line-height:1.4;border:0!important;background:transparent;min-height:42px;border-radius:7px;color:#284e36;overflow-wrap:anywhere}
- .personal-workspace .workspace-side-menu button[aria-current=page]{background:#205b3b;color:white;font-weight:700}
- .workspace-submenu{padding-left:6px;border-left:2px solid #c4d6c3}
- .personal-workspace .workspace-submenu button{font-size:11px;min-height:38px}
- .workspace-selected-content{padding:0 10px;overflow-wrap:anywhere}
- .workspace-selected-content>.personal-tabs{display:none}
- .workspace-selected-content .panel{padding:12px}
+ .personal-header{padding:12px 14px;gap:8px 10px;flex-wrap:wrap}
+ .personal-header .brand-emblem{width:32px;height:38px}
+ .personal-header strong{font-size:14px;flex:1;min-width:0}
+ .personal-header span{font-size:12px;flex:1;min-width:0;margin:0}
+ .personal-header button{min-height:44px;padding:7px 12px;font-size:12px}
+ .personal-shell>.content{padding:0 0 24px}
+ .workspace-desktop-intro,.workspace-selected-content>.personal-tabs{display:none}
+ .workspace-mobile-toolbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20;padding:10px 14px;background:#f5f8f6;border-bottom:1px solid #dce6df;margin-bottom:14px}
+ .personal-workspace .workspace-mobile-toolbar button{display:grid;place-items:center;width:46px;height:46px;flex-shrink:0;padding:0;border:1px solid #d2e0d6;border-radius:12px;background:#fff;color:#245d48}
+ .personal-workspace .workspace-mobile-toolbar .workspace-menu-toggle{background:#19573f;border-color:#19573f;color:white}
+ .workspace-refresh svg{display:block}
+ .workspace-refresh span{display:none}
+ .workspace-current-section{display:grid;flex:1;min-width:0;gap:1px}
+ .workspace-current-section span{font-size:11px;color:#587064}
+ .workspace-current-section strong{font-size:17px;line-height:1.25;overflow-wrap:anywhere;color:#183e30}
+ .mobile-workspace-layout{display:block}
+ .workspace-drawer[open]{display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;margin:0;width:min(320px,calc(100vw - 44px));max-width:none;height:100dvh;max-height:none;overflow:auto;overscroll-behavior:contain;padding:0 0 max(18px,env(safe-area-inset-bottom));border:0;background:#fff;color:#214b38;border-radius:0 18px 18px 0;box-shadow:12px 0 40px #0e302840;animation:workspace-drawer-in .22s ease-out}
+ .workspace-drawer::backdrop{background:rgba(13,36,28,.50)}
+ @keyframes workspace-drawer-in{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+ .workspace-drawer-header{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#123f31;color:white;padding:max(22px,env(safe-area-inset-top)) 18px 20px}
+ .workspace-drawer-header span{font-size:12px;color:#cce4d6}
+ .workspace-drawer-header h2{font-size:21px;line-height:1.3;color:white;margin:4px 0 0}
+ .personal-workspace .workspace-drawer-close{display:grid;place-items:center;padding:0;width:44px;height:44px;flex-shrink:0;color:white;background:#ffffff16;border:1px solid #ffffff35;border-radius:10px}
+ .workspace-side-menu{display:flex;flex-direction:column;gap:6px;padding:16px}
+ .personal-workspace .workspace-side-menu button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px!important;font-size:14px;line-height:1.4;border:0!important;background:transparent;min-height:48px;border-radius:10px;color:#2b513d;overflow-wrap:anywhere}
+ .workspace-side-menu button svg{flex:none}
+ .workspace-side-menu button span{flex:1;min-width:0}
+ .personal-workspace .workspace-side-menu button[aria-current=page]{background:#215c40;color:white;font-weight:700}
+ .personal-workspace .workspace-side-menu button.workspace-reports-active{background:#edf5ef;font-weight:700}
+ .workspace-submenu{display:grid;gap:4px;margin:0 0 5px 19px;padding-left:12px;border-left:2px solid #c7ded0}
+ .personal-workspace .workspace-submenu button{font-size:13px;min-height:44px}
+ .workspace-selected-content{padding:0 14px;overflow-wrap:anywhere}
+ .workspace-selected-content .panel{padding:16px}
  .workspace-selected-content .form-grid,.workspace-selected-content .book-row{grid-template-columns:minmax(0,1fr)}
- .workspace-selected-content .photo-editor{padding:10px;gap:10px}
- .workspace-selected-content .profile-card-body{padding:0 12px 14px}
- .workspace-selected-content .profile-name h2{font-size:18px}
+ .workspace-selected-content .photo-editor{padding:12px;gap:12px}
+ .workspace-selected-content .profile-card-body{padding:0 16px 18px}
+ .workspace-selected-content .profile-name h2{font-size:20px}
  .workspace-selected-content .profile-facts{gap:16px}
- .workspace-selected-content .profile-facts dd{font-size:14px}
- .workspace-selected-content input,.workspace-selected-content select,.workspace-selected-content textarea{max-width:100%}
+ .workspace-selected-content .profile-facts dd{font-size:15px}
+ .workspace-selected-content input,.workspace-selected-content select,.workspace-selected-content textarea{max-width:100%;min-width:0}
+ .workspace-selected-content .input,.workspace-selected-content .select,.workspace-selected-content .textarea{font-size:16px}
+ .workspace-selected-content .form-field,.workspace-selected-content .target-card{min-width:0}
 }

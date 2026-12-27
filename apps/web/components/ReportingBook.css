@@ -34,33 +34,44 @@
  .report-export button{flex:1;justify-content:center}
 }
 
+/* One report section at a time, with full-width touch-friendly content. */
 @media(max-width:600px){
- .report-book{margin:0;font-size:.85rem}
+ .report-book{margin:0;font-size:1rem;min-width:0}
  .report-book-hero{display:none}
- .report-book-toolbar{padding:10px;border-radius:10px;gap:10px}
+ .report-book-toolbar{padding:14px;border-radius:12px;gap:12px}
+ .report-book-toolbar label{display:grid;gap:7px;width:100%;min-width:0}
+ .report-book-toolbar .input{width:100%;min-width:0;font-size:16px;max-width:100%}
+ .report-book-status{width:100%;justify-content:space-between;font-size:12px}
  .report-book-spread{display:block;border:0;box-shadow:none;overflow:visible}
- .report-page{display:none!important;padding:14px 0;background:#fffef9;border:0;border-radius:10px;margin-top:12px}
+ .report-book[data-mobile-section=ledger] .report-book-spread{display:none}
+ .report-page{display:none!important;padding:14px;background:#fffef9;border:1px solid #dce3d5;border-radius:14px;margin-top:14px;min-width:0}
  .report-book[data-mobile-section=daily] .report-daily,.report-book[data-mobile-section=monthly] .report-monthly,.report-book[data-mobile-section=evaluation] .report-review{display:block!important}
- .report-book .report-ledger{display:none;padding:10px}
+ .report-book .report-ledger{display:none;padding:14px;min-width:0;margin-top:14px}
  .report-book[data-mobile-section=ledger] .report-ledger{display:block}
- .report-page-title{padding:9px;font-size:13px}
- .report-page-title h3{font-size:1rem}
- .report-date .input{width:100%}
- .report-date label{width:100%}
- .report-entry-table,.report-entry-table tbody,.report-entry-table tr,.report-entry-table th,.report-entry-table td{display:block;width:100%!important;border:0}
+ .report-page-title{padding:12px;gap:9px;scroll-margin-top:84px}
+ .report-page-title h3{font-size:1.1rem}
+ .report-page-title svg{flex-shrink:0}
+ .report-date .input{width:100%;font-size:16px}
+ .report-date label{width:100%;min-width:0}
+ .report-entry-table,.report-entry-table tbody{display:block;width:100%;border:0}
+ .report-entry-table tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:12px 0;border-bottom:1px solid #dce3d5}
  .report-entry-table thead{display:none}
- .report-entry-table tbody tr{padding:10px;border-bottom:1px solid #dce3d5}
- .report-entry-table tbody th{padding:0 0 7px}
- .report-entry-table tbody td{padding:0}
- .report-entry-table tbody td:last-child{font-size:11px;color:#52674a;margin-top:5px}
- .report-entry-table input{width:100%;min-height:44px}
- .report-target-table{font-size:11px}
- .report-target-table th,.report-target-table td{padding:7px 4px!important}
- .report-calendar{padding:8px 0}
- .report-book-hint{font-size:11px}
- .report-export button{font-size:11px}
- .report-book-toolbar .input{min-width:0;font-size:14px}
- .report-consent{font-size:11px}
+ .report-entry-table tbody th,.report-entry-table tbody td{display:block;width:auto!important;min-width:0;border:0;padding:0}
+ .report-entry-table tbody th{grid-column:1/-1;font-size:14px;font-weight:600;padding-bottom:3px}
+ .report-entry-table tbody td:last-child{align-self:center;font-size:12px;color:#52674a;white-space:normal}
+ .report-entry-table input{width:100%;min-width:0;min-height:46px;font-size:16px}
+ .report-entry-table .report-check-field input{width:24px;min-width:24px}
+ .report-target-table{font-size:13px;table-layout:fixed}
+ .report-target-table th,.report-target-table td{padding:9px 6px!important;overflow-wrap:anywhere}
+ .report-target-table tbody th{font-size:13px}
+ .report-calendar{padding:10px 0}
+ .report-book-hint{font-size:12px}
+ .report-export{width:100%}
+ .report-export button{flex:1;justify-content:center;font-size:12px}
+ .report-consent{font-size:13px}
  .report-book-actions{flex-direction:column}
- .report-page-footer{padding:10px;font-size:11px}
+ .report-page-footer{padding-top:10px;font-size:12px}
+ .report-ruled{font-size:16px}
+ .report-ledger-title{flex-wrap:wrap}
+ .report-ledger .table-wrap{max-width:100%}
 }

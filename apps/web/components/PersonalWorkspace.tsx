@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Menu, X, UserRound, NotebookPen, BarChart3, BookOpen, ShieldCheck, ChevronDown, ChevronRight, RefreshCw } from "lucide-react";
 import SearchSelect from './SearchSelect';
 import AddressFields from './AddressFields';
 import catalogs from '@/data/catalogs.json';
@@ -75,6 +76,36 @@ const today = () =>
 export default function PersonalWorkspace() {
   const [reportSection,setReportSection]=useState("daily");
   const [reportsExpanded,setReportsExpanded]=useState(true);
+  const [menuOpen,setMenuOpen]=useState(false);
+  const menuRef=useRef<HTMLDialogElement>(null);
+  const toolbarRef=useRef<HTMLDivElement>(null);
+  const menuTriggerRef=useRef<HTMLButtonElement>(null);
+  const touchStart=useRef<{x:number;y:number}|null>(null);
+  const reportSections=[["daily","Daily report"],["monthly","Monthly report"],["evaluation","Evaluation"],["ledger","Daily history"]];
+  const sectionLabels:Record<string,string>={profile:"My profile",targets:"Targets & books",library:"Library & syllabus",access:"Request permissions"};
+  function closeMenu() { menuRef.current?.close(); setMenuOpen(false); }
+  function openMenu() {
+    const dialog=menuRef.current;
+    if(!dialog || dialog.open) return;
+    dialog.showModal();
+    setMenuOpen(true);
+  }
+  function navigateMobile(nextTab:string,section?:string) {
+    setTab(nextTab);
+    if(section) setReportSection(section);
+    setNotice("");
+    closeMenu();
+    requestAnimationFrame(()=>toolbarRef.current?.scrollIntoView?.({block:"start",behavior:"auto"}));
+  }
+  useEffect(()=>{
+    if(!menuOpen) return;
+    const previousOverflow=document.body.style.overflow;
+    document.body.style.overflow="hidden";
+    const query=window.matchMedia("(max-width: 600px)");
+    const resize=()=>{if(!query.matches){menuRef.current?.close();setMenuOpen(false);}};
+    query.addEventListener("change",resize);
+    return ()=>{document.body.style.overflow=previousOverflow;query.removeEventListener("change",resize);};
+  },[menuOpen]);
   const [editingProfile, setEditingProfile] = useState(false);
   const [tab, setTab] = useState("profile"),
     [profile, setProfile] = useState<Profile | null>(null),
@@ -241,6 +272,9 @@ export default function PersonalWorkspace() {
     setEntryDirty(false);
     setNotice("দিন যোগ করা হয়েছে। স্থায়ীভাবে রাখতে খসড়া সংরক্ষণ করুন।");
   }
+  function reloadSaved() {
+    if(window.confirm("Reload saved workspace data? Unsaved edits will be discarded.")) {setNotice(""); void load();}
+  }
   const field = (key: keyof Details, label: string, type = "text") => key === "occupation" || key === "position" ? <SearchSelect key={key} label={label} placeholder={key === "occupation" ? "e.g. Teacher" : "e.g. Ward secretary"} value={String(details[key] || "")} maxLength={160} items={key === "occupation" ? catalogs.occupations : catalogs.positions} onChange={value=>setDetails(d=>({...d,[key]:value}))} /> : key === "current_address" || key === "permanent_address" ? <AddressFields key={key} label={label} value={String(details[key] || "")} onChange={value=>setDetails(d=>({...d,[key]:value}))} /> : (
     <div className="form-field" key={key}>
       <label htmlFor={key}>{label}</label>
@@ -262,14 +296,35 @@ export default function PersonalWorkspace() {
   );
   return (
     <section className="personal-workspace">
-      <div className="workspace-mobile-heading">My workspace</div>
       <h1 className="workspace-desktop-intro">My workspace</h1>
       <p className="workspace-desktop-intro">
         Your private profile, reports and targets. Organizational records
         require a separately approved role.
       </p>
-      <button disabled={busy} onClick={() => {if(window.confirm("Reload saved workspace data? Unsaved edits will be discarded.")) {setNotice(""); void load();}}}>Reload saved data</button>
-      <div className="mobile-workspace-layout"><nav className="workspace-side-menu" aria-label="Workspace sections"><button type="button" aria-current={tab==="profile"?"page":undefined} onClick={()=>setTab("profile")}>Profile</button><button type="button" aria-expanded={reportsExpanded} onClick={()=>{setReportsExpanded(v=>!v);setTab("reports");}}>Reports {reportsExpanded?"▾":"▸"}</button>{reportsExpanded&&<div className="workspace-submenu">{[["daily","Daily report"],["monthly","Monthly report"],["evaluation","Evaluation"],["ledger","Daily history"]].map(([key,label])=><button type="button" key={key} aria-current={tab==="reports"&&reportSection===key?"page":undefined} onClick={()=>{setTab("reports");setReportSection(key);}}>{label}</button>)}</div>}<button type="button" aria-current={tab==="targets"?"page":undefined} onClick={()=>setTab("targets")}>Targets &amp; books</button><button type="button" aria-current={tab==="library"?"page":undefined} onClick={()=>setTab("library")}>Library</button><button type="button" aria-current={tab==="access"?"page":undefined} onClick={()=>setTab("access")}>Permissions</button></nav><div className="workspace-selected-content">
+      <div className="workspace-mobile-toolbar" ref={toolbarRef}>
+        <button type="button" className="workspace-menu-toggle" ref={menuTriggerRef} aria-label="Open workspace menu" aria-expanded={menuOpen} aria-controls="workspace-menu" onClick={openMenu}><Menu size={24}/></button>
+        <div className="workspace-current-section"><span>My workspace</span><strong>{tab==="reports"?(reportSections.find(([key])=>key===reportSection)?.[1]||"Reports"):sectionLabels[tab]}</strong></div>
+        <button type="button" className="workspace-refresh" aria-label="Reload saved data" title="Reload saved data" disabled={busy} onClick={reloadSaved}><RefreshCw size={19}/><span>Reload saved data</span></button>
+      </div>
+      <dialog id="workspace-menu" ref={menuRef} className="workspace-drawer" aria-labelledby="workspace-menu-title"
+        onClose={()=>{setMenuOpen(false);if(window.matchMedia("(max-width: 600px)").matches)menuTriggerRef.current?.focus({preventScroll:true});}}
+        onClick={event=>{if(event.target===event.currentTarget){const bounds=event.currentTarget.getBoundingClientRect();if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)closeMenu();}}}
+        onTouchStart={event=>{const touch=event.touches[0];touchStart.current=touch?{x:touch.clientX,y:touch.clientY}:null;}}
+        onTouchEnd={event=>{const start=touchStart.current,touch=event.changedTouches[0];touchStart.current=null;if(start&&touch&&start.x-touch.clientX>72&&Math.abs(start.y-touch.clientY)<48)closeMenu();}}
+        onTouchCancel={()=>{touchStart.current=null;}}>
+        <div className="workspace-drawer-header"><div><span>Jamat Uttara Model</span><h2 id="workspace-menu-title">My workspace</h2></div><button type="button" className="workspace-drawer-close" aria-label="Close workspace menu" onClick={closeMenu}><X size={23}/></button></div>
+        <nav className="workspace-side-menu" aria-label="Workspace sections">
+          <button type="button" aria-current={tab==="profile"?"page":undefined} onClick={()=>navigateMobile("profile")}><UserRound size={20}/><span>My profile</span></button>
+          <button type="button" className={tab==="reports"?"workspace-reports-active":undefined} aria-expanded={reportsExpanded} aria-controls="workspace-report-menu" onClick={()=>setReportsExpanded(v=>!v)}><NotebookPen size={20}/><span>Reports</span>{reportsExpanded?<ChevronDown size={18}/>:<ChevronRight size={18}/>}</button>
+          <div id="workspace-report-menu" className="workspace-submenu" hidden={!reportsExpanded}>
+            {reportSections.map(([key,label])=><button type="button" key={key} aria-current={tab==="reports"&&reportSection===key?"page":undefined} onClick={()=>navigateMobile("reports",key)}><span>{label}</span></button>)}
+          </div>
+          <button type="button" aria-current={tab==="targets"?"page":undefined} onClick={()=>navigateMobile("targets")}><BarChart3 size={20}/><span>Targets &amp; books</span></button>
+          <button type="button" aria-current={tab==="library"?"page":undefined} onClick={()=>navigateMobile("library")}><BookOpen size={20}/><span>Library &amp; syllabus</span></button>
+          <button type="button" aria-current={tab==="access"?"page":undefined} onClick={()=>navigateMobile("access")}><ShieldCheck size={20}/><span>Request permissions</span></button>
+        </nav>
+      </dialog>
+      <div className="mobile-workspace-layout"><div className="workspace-selected-content">
       <div className="personal-tabs" role="tablist" aria-label="My workspace">
         {[
           ["profile", "My profile"],
@@ -401,7 +456,7 @@ export default function PersonalWorkspace() {
               <div className="profile-form-actions"><button className="primary-btn" disabled={busy}>Save my profile</button>{profile.details.full_name&&<button type="button" className="secondary-btn" disabled={busy} onClick={()=>{setDetails(d=>({...empty,...profile.details,books:d.books}));setEditingProfile(false);setNotice("");}}>Cancel editing</button>}</div>
             </form>
           )}
-          {tab === "reports" && <ReportingBook mobileSection={reportSection} month={month} onMonth={setMonth} day={day} onDay={chooseDay} entries={entries} values={values}
+          {tab === "reports" && <ReportingBook mobileSection={reportSection} onMobileSectionChange={setReportSection} month={month} onMonth={setMonth} day={day} onDay={chooseDay} entries={entries} values={values}
               onValue={(key,value)=>{setValues(v=>({...v,[key]:value}));setEntryDirty(true);}} notes={notes} onNotes={value=>{setNotes(value);setEntryDirty(true);}}
               summary={summary} onSummary={setSummary} reflection={reflection} onReflection={(key,value)=>setReflection(old=>({...old,[key]:value}))} selected={selected} goals={selected?.goals ?? profile.goals}
               editable={editable} busy={busy} consent={consent} onConsent={setConsent} profileConsented={!!profile.details.consent}

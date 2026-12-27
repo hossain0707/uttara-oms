@@ -48,3 +48,40 @@ it('keeps the daily limit without a monthly maximum widget',async()=>{
 it('saves new activities, explicit no versus unknown and separate reflections',async()=>{
  fixture();await open();fireEvent.click(screen.getByLabelText('Quran studied'));fireEvent.click(screen.getByLabelText('Family meeting'));fireEvent.click(screen.getByLabelText('Family meeting'));fireEvent.change(screen.getByLabelText('Time donated (hours)'),{target:{value:'1.25'}});fireEvent.change(screen.getByLabelText('Prayers (prayers)'),{target:{value:'5'}});expect(screen.queryByLabelText('Congregational prayers (prayers)')).toBeNull();fireEvent.click(screen.getByRole('button',{name:'Add / update day'}));fireEvent.change(screen.getByLabelText('Achievements'),{target:{value:'Read consistently'}});fireEvent.change(screen.getByLabelText('Next month plan'),{target:{value:'Continue'}});fireEvent.click(screen.getByRole('checkbox',{name:'Report consent'}));fireEvent.click(screen.getByRole('button',{name:'Save draft'}));await waitFor(()=>expect(reportWrites()).toHaveLength(1));expect(JSON.parse(String(reportWrites()[0][1]?.body))).toMatchObject({achievements:'Read consistently',next_plan:'Continue',entries:[{quran_studied:true,family_meeting:false,social_work:null,donated_hours:1.25,congregational_prayers:null}]});
 });
+
+it('opens and closes mobile navigation, preserves unsaved values, and reveals a history entry',async()=>{
+ const day=fixture('DRAFT');
+ vi.stubGlobal('matchMedia',vi.fn(()=>({matches:true,addEventListener:vi.fn(),removeEventListener:vi.fn()})));
+ try {
+  await open();
+  const drawer=document.getElementById('workspace-menu') as HTMLDialogElement;
+  // jsdom does not implement the native modal methods. The browser supplies focus trapping and Escape.
+  Object.defineProperty(drawer,'showModal',{value:()=>drawer.setAttribute('open','')});
+  Object.defineProperty(drawer,'close',{value:()=>{drawer.removeAttribute('open');drawer.dispatchEvent(new Event('close'));}});
+  const trigger=screen.getByRole('button',{name:'Open workspace menu'});
+  expect(drawer.open).toBe(false);
+  fireEvent.click(trigger);
+  expect(drawer.open).toBe(true);
+  expect(trigger.getAttribute('aria-expanded')).toBe('true');
+  fireEvent.click(screen.getByRole('button',{name:'Reports',exact:true}));
+  expect(document.getElementById('workspace-report-menu')?.hidden).toBe(true);
+  fireEvent.click(screen.getByRole('button',{name:'Reports',exact:true}));
+  fireEvent.click(screen.getByRole('button',{name:'Daily report',exact:true}));
+  expect(drawer.open).toBe(false);
+  fireEvent.change(screen.getByLabelText('Daily notes'),{target:{value:'Unsaved mobile note'}});
+  fireEvent.click(trigger);
+  fireEvent.click(screen.getByRole('button',{name:'Monthly report',exact:true}));
+  expect(drawer.open).toBe(false);
+  expect(screen.getByRole('region',{name:'Personal reporting book'}).getAttribute('data-mobile-section')).toBe('monthly');
+  fireEvent.click(trigger);
+  fireEvent.click(screen.getByRole('button',{name:'Daily history',exact:true}));
+  expect(screen.getByRole('region',{name:'Personal reporting book'}).getAttribute('data-mobile-section')).toBe('ledger');
+  fireEvent.click(screen.getByRole('button',{name:'Edit '+day}));
+  expect(screen.getByRole('region',{name:'Personal reporting book'}).getAttribute('data-mobile-section')).toBe('daily');
+  expect((screen.getByLabelText('Daily notes') as HTMLTextAreaElement).value).toBe('Unsaved mobile note');
+  fireEvent.click(trigger);
+  fireEvent.click(screen.getByRole('button',{name:'Close workspace menu'}));
+  expect(drawer.open).toBe(false);
+  expect(reportWrites()).toHaveLength(0);
+ } finally {cleanup();vi.unstubAllGlobals();}
+});
