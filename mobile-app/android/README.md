@@ -1,0 +1,2 @@
+# Android installation
+Open https://uttara-oms.pages.dev in Chrome. Tap Install app or use the browser menu → Install app / Add to Home screen. Icon uses apps/web/public/brand/icon-192.png and icon-512.png. No APK or Play Store release is produced. Browser controls installation eligibility.
