@@ -45,7 +45,7 @@ it('keeps nature effects and weather requests out of ordinary browser tabs',()=>
 it('activates installed-phone theme without requesting geolocation automatically',async()=>{
  vi.stubGlobal('matchMedia',vi.fn(q=>({matches:q==='(display-mode: standalone)'||q==='(max-width: 900px)',addEventListener:vi.fn(),removeEventListener:vi.fn()})));
  vi.stubGlobal('fetch',vi.fn(async()=>({ok:true,json:async()=>({current:{weather_code:61,wind_speed_10m:2},daily:{sunrise:[Date.now()/1000-4000],sunset:[Date.now()/1000+4000]}})})));
- render(<NatureShell/>);await waitFor(()=>expect(document.documentElement.dataset.nature).toBe('day'));expect(document.documentElement.dataset.weather).toBe('rain');expect(document.querySelector('.nature-backdrop')).toBeTruthy();
+ render(<NatureShell/>);await waitFor(()=>{expect(document.documentElement.dataset.nature).toBe('day');expect(document.documentElement.dataset.weather).toBe('rain');});expect(document.querySelector('.nature-backdrop')).toBeTruthy();
  fireEvent.click(screen.getByRole('button',{name:'Nature theme settings'}));fireEvent.click(screen.getByRole('checkbox',{name:/Still mode/}));expect(document.documentElement.dataset.still).toBe('true');
 });
 it('uses sunrise/sunset and weather classifications with a time-only fallback',()=>{

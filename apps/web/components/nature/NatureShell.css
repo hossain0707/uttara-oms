@@ -1,0 +1,86 @@
+/* Only installed phone displays receive data-nature; ordinary browser tabs stay unchanged. */
+html[data-nature]{--lake-text:#f6fff9;--lake-muted:#deeee5;background:#041d28;color-scheme:dark}
+html[data-nature] body{background:transparent;isolation:isolate;min-height:100svh}
+/* Positive stacking avoids Safari putting the lake behind the document canvas. */
+.nature-backdrop{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#041d28;contain:strict}
+html[data-nature] #application-surface{position:relative;z-index:1;min-height:100svh;padding-top:env(safe-area-inset-top)}
+html[data-nature] body>aside[aria-label="Install mobile app"]{position:relative;z-index:1}
+/* The basic-user shell was the opaque sheet hiding the wallpaper. */
+html[data-nature] :is(.personal-shell,.app-shell,.main-area,.content,.personal-workspace){background:transparent}
+.nature-scene,.nature-light,.nature-water,.nature-stars,.nature-precipitation{position:absolute;inset:0}
+.nature-scene{background:url('/brand/nature-day.webp') center top/cover no-repeat;filter:brightness(.62) saturate(.95);transition:filter 3s ease}
+.nature-light{background:linear-gradient(180deg,#00151f38,#00151f18 40%,#00151f55);transition:background 3s}
+.nature-water{top:38%;background:repeating-radial-gradient(ellipse at 60% 70%,transparent 0 25px,#e8ffff12 29px,transparent 34px 64px);background-size:160% 80%;opacity:.45;animation:lake-drift 12s ease-in-out infinite alternate}
+.nature-leaf{position:absolute;top:2%;width:39px;height:21px;background:linear-gradient(25deg,#166b25,#93cb3e 60%,#d0e57a);border-radius:0 100% 0 100%;animation:leaf-breeze 8s ease-in-out infinite;transform-origin:0 50%;opacity:.65}
+.nature-leaf:after{content:'';position:absolute;left:5px;right:3px;top:10px;height:1px;background:#d5ea8e;transform:rotate(15deg)}
+.nature-ripples{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.nature-ripples:empty{display:none}
+.nature-ripple{position:absolute;width:18px;height:18px;border:1px solid #ecffffa0;border-radius:50%;box-shadow:0 0 6px #e0ffff80;transform:translate(-50%,-50%);animation:touch-wave 1.2s ease-out forwards}
+.nature-orb{position:absolute;right:20%;top:14%;width:50px;height:50px;background:#fff5b0;border-radius:50%;box-shadow:0 0 40px 20px #ffebad70;opacity:.25}
+html[data-nature=night] .nature-scene{background-image:url('/brand/nature-night.webp');filter:brightness(.8)}
+html[data-nature=night] .nature-orb{display:none}
+html[data-nature=night] .nature-leaf{filter:brightness(.65)}
+html[data-nature=night] .nature-stars{background-image:radial-gradient(1px 1px at 13% 10%,#fff9 80%,transparent),radial-gradient(1px 1px at 69% 6%,#fff9 80%,transparent),radial-gradient(1px 1px at 38% 13%,#fff9 80%,transparent);animation:star-shimmer 7s ease-in-out infinite}
+html[data-nature=sunset] .nature-scene{filter:brightness(.6) sepia(.2) saturate(1.2)}
+html[data-nature=sunset] .nature-light{background:linear-gradient(#713f4833,#431b3730 40%,#00151f55)}
+html[data-nature=sunrise] .nature-light{background:linear-gradient(#6b492d33,#20322d30 50%,#00151f55)}
+html[data-weather=clouds] .nature-scene,html[data-weather=rain] .nature-scene{filter:saturate(.65) brightness(.55)}
+html[data-weather=clouds] .nature-light{background:linear-gradient(110deg,#15243455,transparent,#15243455);background-size:200% 100%;animation:cloud-drift 35s ease-in-out infinite}
+html[data-weather=rain] .nature-precipitation{background:repeating-linear-gradient(108deg,transparent 0 37px,#d7f5ff65 38px,transparent 39px 83px);background-size:150px 120px;opacity:.45;animation:rain-fall .7s linear infinite}
+html[data-weather=snow] .nature-precipitation{background:radial-gradient(circle at 20% 10%,white 0 2px,transparent 3px),radial-gradient(circle at 75% 60%,white 0 3px,transparent 4px);background-size:130px 180px;animation:snow-fall 10s linear infinite}
+html[data-weather=wind] .nature-leaf{animation-duration:3s}html[data-weather=wind] .nature-water{animation-duration:5s}
+/* Compact header and bare navigation sit on the same scene as the content. */
+html[data-nature] :is(.personal-header,.workspace-desktop-intro,.personal-tabs,.workspace-shell>.main-area>.topbar,.workspace-shell>.main-area>.content>.page-header){display:none!important}
+html[data-nature] .personal-shell>.content,html[data-nature] .workspace-shell>.main-area>.content{padding:0 0 24px}
+html[data-nature] .workspace-mobile-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;min-width:0}
+html[data-nature] .workspace-home-toolbar{position:relative;top:auto;margin:0;padding:12px 16px;background:none!important;border:0;box-shadow:none;backdrop-filter:none}
+html[data-nature] .workspace-home-toolbar .workspace-current-section{display:block;min-width:0}
+html[data-nature] .workspace-home-toolbar .workspace-home-brand{display:flex;gap:8px;align-items:center;min-width:0}
+html[data-nature] .workspace-home-toolbar .brand-emblem{width:27px;height:33px;flex-shrink:0}
+html[data-nature] .workspace-home-toolbar .workspace-home-brand strong{font-size:clamp(12px,3.5vw,16px);line-height:1.3;color:var(--lake-text);text-shadow:0 1px 3px #001016}
+html[data-nature] .home-language-picker{border:0;border-radius:0;background:none;color:var(--lake-text);padding:0;gap:0;max-width:92px}
+html[data-nature] .home-language-picker>svg{display:none}
+html[data-nature] .home-language-picker select{min-height:44px;width:92px;max-width:92px;border:0;padding:8px 4px;background:transparent;font-size:13px;color:var(--lake-text)}
+html[data-nature] .home-language-picker option{color:#16462e;background:white}
+html[data-nature] .workspace-bottom-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:24;gap:0;padding:9px 8px calc(9px + env(safe-area-inset-bottom));border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none}
+html[data-nature] .personal-workspace .workspace-bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:48px;border:0!important;border-radius:0;background:transparent!important;box-shadow:none;color:var(--lake-text);padding:4px 2px!important;text-shadow:0 1px 4px #00121c}
+html[data-nature] .workspace-bottom-nav button span{font-size:11px;font-weight:600}
+html[data-nature] .personal-workspace .workspace-bottom-nav button[aria-current=page]{color:#d7f7a4;box-shadow:none}
+html[data-nature] .personal-workspace{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+/* No scenic spacer, glass sheet or tinted card: homepage content is on the lake itself. */
+html[data-nature] .personal-workspace .community-home{color:var(--lake-text);padding:4px 18px 0;gap:18px;text-shadow:0 1px 4px #00121c}
+html[data-nature] .personal-workspace .community-home :is(.home-welcome,.community-prayers,.community-feature,.community-blood-banner,.home-card:not(.calendar-view):not(.community-panel)){
+ background:none!important;background-image:none!important;border:0!important;border-radius:0;box-shadow:none;backdrop-filter:none;animation:none;color:var(--lake-text);padding:16px 0;min-height:0
+}
+html[data-nature] .personal-workspace .community-home .home-welcome{padding:12px 0;min-height:88px;gap:14px}
+html[data-nature] .community-home :is(.home-welcome p,.home-welcome h2,.home-empty,.prayer-card-top p,.next-prayer small,.next-prayer span,.prayer-source,.home-progress-label,.home-progress p,.community-hadith-source){color:var(--lake-muted)}
+html[data-nature] .community-home .home-welcome h2{color:var(--lake-text);font-size:26px}
+html[data-nature] .home-avatar{border:1px solid #ebfff7;background:transparent;color:var(--lake-text)}
+html[data-nature] .personal-workspace .community-home :is(.community-feature,.home-card:not(.calendar-view):not(.community-panel),.community-blood-banner,.community-prayers){border-top:1px solid #d7eee84d!important}
+html[data-nature] .personal-workspace .community-two{gap:20px}
+html[data-nature] .community-two>.community-feature+.community-feature{border-left:1px solid #d7eee84d!important;padding-left:16px!important}
+html[data-nature] .personal-workspace .community-home :is(.home-text-link,.home-card-heading button,.home-profile-link,.community-services button,.prayer-location button){background:transparent!important;border-color:transparent;color:var(--lake-text)}
+html[data-nature] .personal-workspace .community-home .community-services button:hover{background:transparent;color:#d7f7a4}
+html[data-nature] .community-prayers .prayer-times>div{background:transparent!important;border-radius:0;color:var(--lake-text);box-shadow:none}
+html[data-nature] .community-prayers .prayer-times strong{color:var(--lake-text)}
+html[data-nature] .community-prayers .prayer-times>div+div{border-left:1px solid #d7eee84d}
+html[data-nature] .community-prayers .prayer-times .is-next{color:#d7f7a4}
+html[data-nature] .community-summary .home-progress-ring{display:none}
+html[data-nature] .community-home progress{background:transparent;border:1px solid #d7eee880;height:8px}
+html[data-nature] .community-home progress::-webkit-progress-bar{background:transparent}
+html[data-nature] .community-home progress::-webkit-progress-value{background:#d7f7a4}
+html[data-nature] .community-home progress::-moz-progress-bar{background:#d7f7a4}
+html[data-nature] .community-home :is(button,a):focus-visible{outline:2px solid #d7f7a4;outline-offset:4px}
+/* Inputs and subordinate forms keep their readable functional surfaces. */
+html[data-nature] :is(.prayer-settings,.community-panel,.calendar-view){text-shadow:none;color:#16462e;color-scheme:light}
+html[data-nature] .prayer-settings{background:#f4faf7;border-radius:10px;padding:14px;margin-top:12px}
+html[data-nature] .nature-settings-toggle{position:fixed;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:70;display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:10px;border:0;border-radius:0;background:transparent;color:#e5ffc8;box-shadow:none;filter:drop-shadow(0 1px 3px #00121c)}
+.nature-settings-toggle:focus-visible{outline:2px solid #d7f7a4;outline-offset:2px}
+body:has(dialog[open]) .nature-settings-toggle{visibility:hidden}
+.nature-settings{position:fixed;z-index:80;left:14px;right:14px;bottom:calc(85px + env(safe-area-inset-bottom));max-height:70dvh;overflow:auto;padding:20px;border:1px solid #d6e9d8;border-radius:18px;background:#fcfff9;color:#1b4833;box-shadow:0 18px 70px #061e3970;color-scheme:light}
+.nature-settings header{display:flex;align-items:center;justify-content:space-between}.nature-settings h3{display:flex;gap:8px;font-size:17px;margin:0}.nature-settings button{border:1px solid #c8d9ca;background:white;border-radius:10px;padding:10px;color:inherit;min-height:44px}.nature-settings label{display:flex;align-items:center;gap:8px;margin:15px 0;font-size:13px}.nature-settings select{flex:1;min-width:0;border:1px solid #c8d9ca;border-radius:9px;padding:9px}.nature-settings p,.nature-settings small{font-size:11px;line-height:1.6}.nature-settings a{display:block;margin-top:14px;font-size:11px;text-decoration:underline}
+@keyframes leaf-breeze{0%,100%{transform:rotate(-10deg) translateY(0)}50%{transform:rotate(20deg) translateY(10px)}}
+@keyframes lake-drift{to{background-position:40px 20px}}@keyframes touch-wave{to{width:175px;height:135px;opacity:0}}
+@keyframes rain-fall{to{background-position:-20px 120px}}@keyframes snow-fall{to{background-position:40px 180px}}@keyframes cloud-drift{50%{background-position:100% 0}}@keyframes star-shimmer{50%{opacity:.4}}
+html[data-still=true] .nature-backdrop *{animation:none!important}
+@media(prefers-reduced-motion:reduce){.nature-backdrop *,.nature-ripple{animation:none!important;transition:none!important}.nature-ripples{display:none}}
