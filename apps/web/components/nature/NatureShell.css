@@ -116,7 +116,7 @@ html[data-nature] .nature-leaf:nth-of-type(3n){animation:leaf-fall 24s linear in
 @keyframes leaf-fall{0%,45%{opacity:0;transform:translate3d(0,-60px,0) rotate(0)}48%{opacity:.7}90%{opacity:.6}100%{opacity:0;transform:translate3d(70px,100dvh,0) rotate(300deg)}}
 html[data-still=true] .nature-backdrop *{animation:none!important}
 @media(prefers-reduced-motion:reduce){html[data-nature] .nature-backdrop *{animation:none!important}}
-html[data-nature] .personal-workspace :is(div,section,article,header,footer,aside,table,thead,tbody,tr,th,td,fieldset,figure,form){background-color:transparent!important;background-image:none!important;box-shadow:none!important}
+html[data-nature] .personal-workspace :is(div,section,article,header,footer,aside,table,thead,tbody,tr,th,td,fieldset,figure,form){background-color:transparent!important;background-image:none!important;box-shadow:none!important;color:inherit!important}
 html[data-nature] .personal-workspace :is(.report-book,.report-page,.report-ledger,.report-book-toolbar,.report-page-title,.report-mini-stats,.report-review-note,.report-lock){--paper:transparent;--ink:#f6fff9;--rule:#d7eee860;color:var(--lake-text)!important}
 html[data-nature] .personal-workspace button{background:transparent!important}
 html[data-nature] .personal-workspace button:is([aria-selected=true],[aria-pressed=true],.selected){outline:1px solid #d7f7a4;outline-offset:-2px;color:#d7f7a4!important}
