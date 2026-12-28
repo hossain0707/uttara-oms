@@ -1,6 +1,6 @@
 import {afterEach,expect,it,vi} from 'vitest';
 import {createRef} from 'react';
-import {cleanup,fireEvent,render,screen} from '@testing-library/react';
+import {cleanup,fireEvent,render,screen,within} from '@testing-library/react';
 import WorkspaceHome from '@/components/WorkspaceHome';
 import {reportToday,type PersonalReport} from '@/lib/report-book';
 vi.mock('@/lib/api',()=>({api:vi.fn(async()=>({items:[],can_manage:false}))}));
@@ -24,4 +24,13 @@ it('places Menu after Profile and opens the existing drawer',()=>{
  render(<WorkspaceHome {...props} activeTab="profile" name="" reports={[]} goals={[]} onNavigate={vi.fn()} onRequestBlood={vi.fn()}/>);
  expect(Array.from(screen.getByRole('navigation').querySelectorAll('button')).map(b=>b.textContent)).toEqual(['Home','Reports','Library','Profile','Menu']);
  fireEvent.click(screen.getByRole('button',{name:'Open workspace menu'}));expect(props.onMenu).toHaveBeenCalledOnce();
+});
+
+it('connects premium shortcuts to the existing blood bank and personal syllabus',()=>{
+ const navigate=vi.fn();
+ const {container}=render(<WorkspaceHome {...menuProps()} activeTab="home" name="Synthetic" reports={[]} goals={[]} onNavigate={navigate} onRequestBlood={vi.fn()}/>);
+ const row=within(container.querySelector('.premium-quick-links') as HTMLElement);
+ fireEvent.click(row.getByRole('button',{name:'Blood Bank'}));expect(navigate).toHaveBeenLastCalledWith('blood');
+ fireEvent.click(row.getByRole('button',{name:'Syllabus & learning'}));expect(navigate).toHaveBeenLastCalledWith('library');
+ expect(row.getAllByRole('button')).toHaveLength(4);
 });
