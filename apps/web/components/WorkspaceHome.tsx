@@ -1,5 +1,5 @@
 'use client';
-import {useEffect,useState,type RefObject} from 'react';
+import {useEffect,useRef,useState,type RefObject} from 'react';
 import CalendarView from './calendar/CalendarView';
 import ServicesHub from './community/ServicesHub';
 import {homeText,homeNumber,type HomeLanguage} from '@/lib/home-language';
@@ -11,10 +11,13 @@ import {House,NotebookPen,Target,BookOpen,Droplet,Menu,UserRound,ArrowRight,Bell
 import {reportToday,reportMetrics,type PersonalReport} from '@/lib/report-book';
 type Props={language?:HomeLanguage;preferenceKey?:string;name:string;photo?:string;reports:PersonalReport[];goals:{metric:string;target:number}[];onNavigate:(tab:string,section?:string)=>void;activeTab:string;onRequestBlood:()=>void;onMenu:()=>void;menuOpen:boolean;homeReset?:number;menuTriggerRef:RefObject<HTMLButtonElement|null>};
 export default function WorkspaceHome(p:Props){
+ const homeSurface=useRef<HTMLDivElement>(null);
+ useEffect(()=>{if(document.documentElement.dataset.nature)homeSurface.current?.closest('.content')?.scrollTo?.({top:0});},[p.activeTab,p.homeReset]);
  const lang=p.language||'en',t=(text:string)=>homeText(lang,text),num=(n:number)=>homeNumber(lang,n);
  const today=reportToday(),month=today.slice(0,7),current=p.reports.find(r=>r.month===month+'-01'),days=new Date(Number(month.slice(0,4)),Number(month.slice(5)),0).getDate(),recorded=current?.entries.length||0,percent=Math.min(100,Math.round(recorded/days*100));
  const [view,setView]=useState(''),[feed,setFeed]=useState<CommunityItem[]>([]),[canManage,setCanManage]=useState(false),[feedError,setFeedError]=useState(''),[refresh,setRefresh]=useState(0);
  useEffect(()=>{let active=true;if(p.activeTab!=='home')return;setFeedError('');Promise.all(['ANNOUNCEMENT','EVENT'].map(kind=>api<{items:CommunityItem[];can_manage:boolean}>('/community?kind='+kind))).then(data=>{if(active){setFeed(data.flatMap(d=>d.items));setCanManage(data[0].can_manage);}}).catch(()=>{if(active)setFeedError('Community updates could not be loaded.');});return()=>{active=false;};},[p.activeTab,refresh]);
+ useEffect(()=>{if(document.documentElement.dataset.nature)homeSurface.current?.closest('.content')?.scrollTo?.({top:0});},[view]);
  useEffect(()=>{setView('');},[p.activeTab,p.homeReset]);
  const reading=dailyReadings[dailyIndex(today,dailyReadings.length)],dua=dailyDuas[dailyIndex(today,dailyDuas.length)];
  const preview=(kind:string)=>feed.find(item=>item.kind===kind);
@@ -22,7 +25,7 @@ export default function WorkspaceHome(p:Props){
  const monthLabel=new Intl.DateTimeFormat(lang==='bn'?'bn-BD':'en-GB',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(month+'-01T12:00:00Z'));
  const goals=current?.goals??p.goals;
  return <>
- {p.activeTab==='home'&&<div className="workspace-home community-home">
+ {p.activeTab==='home'&&<div ref={homeSurface} className="workspace-home community-home">
  {view==='calendar'?<CalendarView preferenceKey={(p.preferenceKey||'oms')+'-calendar'} language={lang} onClose={()=>setView('')}/>:view==='SERVICE'?<ServicesHub language={lang} canManage={canManage} onClose={()=>setView('')} onBlood={()=>p.onNavigate('blood')} onOpen={setView}/>:view&&view!=='dua'?<CommunityPanel view={view} onClose={()=>setView('')} onChanged={()=>setRefresh(n=>n+1)}/>:<>
   <section className="home-welcome"><div className="home-avatar">{p.photo?<img src={p.photo} alt="" width={64} height={64}/>:<UserRound size={32}/>}</div><div><p>{t('Assalamu Alaikum')}</p><h2>{p.name||t('Welcome')}</h2><button type="button" className="home-profile-link" onClick={()=>p.onNavigate('profile')}>{t('My profile')} <ArrowRight size={13}/></button></div></section>
   <PrayerCard language={lang}/>

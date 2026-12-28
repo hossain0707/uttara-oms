@@ -84,3 +84,15 @@ body:has(dialog[open]) .nature-settings-toggle{visibility:hidden}
 @keyframes rain-fall{to{background-position:-20px 120px}}@keyframes snow-fall{to{background-position:40px 180px}}@keyframes cloud-drift{50%{background-position:100% 0}}@keyframes star-shimmer{50%{opacity:.4}}
 html[data-still=true] .nature-backdrop *{animation:none!important}
 @media(prefers-reduced-motion:reduce){.nature-backdrop *,.nature-ripple{animation:none!important;transition:none!important}.nature-ripples{display:none}}
+/* Scroll content above the bare fixed menu, so text cannot pass through its labels. */
+html[data-nature] #application-surface:has(.community-home){height:100dvh;min-height:0;overflow:hidden;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+html[data-nature] #application-surface:has(.community-home) :is(.personal-shell,.app-shell,.main-area){height:100%;min-height:0}
+html[data-nature] #application-surface:has(.community-home) :is(.personal-shell>.content,.workspace-shell>.main-area>.content){height:100%;overflow-y:auto;overscroll-behavior-y:contain;padding-bottom:16px}
+html[data-nature] .community-home .prayer-card-top>div:first-child{min-width:0}
+html[data-nature] .community-home .next-prayer{flex-shrink:0;gap:5px;white-space:nowrap}
+html[data-nature] .community-home .next-prayer span{font-size:clamp(14px,4vw,18px);white-space:nowrap}
+html[data-nature] .community-home .next-prayer>svg{width:18px}
+html[data-nature] .community-home .prayer-times{gap:2px}
+html[data-nature] .community-home .prayer-times>div{font-size:clamp(10px,2.8vw,12px);padding:10px 0}
+html[data-nature] .community-home .prayer-times>div>span{white-space:nowrap}
+html[data-nature] .nature-water{opacity:.18}
