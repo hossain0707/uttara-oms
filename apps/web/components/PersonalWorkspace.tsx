@@ -11,6 +11,7 @@ import BloodBank from './BloodBank';
 import WorkspaceHome from './WorkspaceHome';
 import {prepareProfilePhoto} from '@/lib/profile-photo';
 import Library from './Library';
+import MySyllabus from './MySyllabus';
 import {useDailyAutosave} from '@/lib/use-daily-autosave';
 import ReportingBook from './ReportingBook';
 import {reportMetrics,dailyReportFields,type Reflections, type PersonalReport as Report, type ReportEntry as Entry} from '@/lib/report-book';
@@ -355,7 +356,7 @@ export default function PersonalWorkspace() {
       </div>
       {profile&&<WorkspaceHome language={homeLanguage} preferenceKey={homePreference} homeReset={homeReset} onMenu={openMenu} menuOpen={menuOpen} menuTriggerRef={menuTriggerRef} activeTab={tab} name={profile.details.full_name||""} photo={profile.details.photo} reports={reports} goals={profile.goals} onNavigate={navigateMobile} onRequestBlood={()=>{navigateMobile("blood");setBloodRequest(true);setBloodRequestAction(n=>n+1);}}/>}
       {tab === "blood" && <BloodBank requestAction={bloodRequest?bloodRequestAction:0} initialView={bloodRequest?"create":"home"} onProfile={()=>{setTab("profile");setEditingProfile(true);}}/>}
-      {tab === "library" && <Library books={details.books} canAdd={!!profile?.details.consent && !busy} onAdd={book=>setDetails(d=>({...d,books:[...d.books,book]}))} onManage={()=>setTab("targets")} />}
+      {tab === "library" && <><MySyllabus books={details.books} onAdd={book=>setDetails(d=>({...d,books:[...d.books,book]}))} onManage={()=>setTab("targets")} onSaved={()=>{void api<Profile>("/self/profile").then(p=>setProfile(p)).catch(()=>setNotice("Learning saved. Reload profile before saving other changes."));}}/><details className="syllabus-browse"><summary>Browse all books and other syllabuses</summary><Library books={details.books} canAdd={!!profile?.details.consent && !busy} onAdd={book=>setDetails(d=>({...d,books:[...d.books,book]}))} onManage={()=>setTab("targets")} /></details></>}
       {notice && (
         <div className={notice.includes("saved.") ? "success-msg" : "alert"} role="status">
           {notice}

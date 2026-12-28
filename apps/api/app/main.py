@@ -115,3 +115,6 @@ async def validation_error(request: Request, exc: RequestValidationError):
         {"loc": list(error["loc"]), "msg": error["msg"], "type": error["type"]}
         for error in exc.errors()
     ]})
+
+from .syllabus import router as syllabus_router
+app.include_router(syllabus_router, prefix="/api/v1")

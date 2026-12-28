@@ -573,7 +573,7 @@ def assign_personal(
         db.add(row)
     row.reviewer_id = body.reviewer_id
     row.member_id = body.member_id
-    row.goals_encrypted = pack({"items": [g.model_dump() for g in body.goals]})
+    row.goals_encrypted = pack({**unpack(row.goals_encrypted), "items": [g.model_dump() for g in body.goals]})
     row.version += 1
     audit(db, actor, "PERSONAL_ASSIGNMENT_UPDATED", user_id)
     try:

@@ -19,7 +19,7 @@ const sectionNames: Record<string,string> = {
   "অর্থনীতি":"Economics", "পারিবারিক জীবন":"Family", "সামাজিক জীবন":"Society", "নারী":"Women", "বিবিধ":"General study",
 };
 const aliases: Record<string,string> = {"196":"namaz roza prayer fasting", "1846":"asan fiqh fekah", "157":"sotter sakkhya testimony", "130":"islam porichiti", "500":"islam porichoy", "235":"hedayat guidance", "117":"choritro gothon character", "70":"iman faith", "94":"quran bujha sohoj"};
-export function matchingBook(books: ReadingBook[], title: string) { return books.find(b=>normalize(b.title)===normalize(title)); }
+export function matchingBook(books: ReadingBook[], title: string) { const related = new Set(library.tracks.flatMap(t=>t.entries).filter(e=>normalize(e.title)===normalize(title)).map(e=>e.url)); const aliases = new Set([normalize(title), ...library.tracks.flatMap(t=>t.entries).filter(e=>related.has(e.url)).map(e=>normalize(e.title))]); return books.find(b=>aliases.has(normalize(b.title)));  }
 export default function Library({books, onAdd, onManage, canAdd=true}:{books:ReadingBook[]; onAdd:(book:ReadingBook)=>void; onManage:()=>void; canAdd?:boolean}) {
   const [trackId,setTrackId]=useState("worker"), [section,setSection]=useState(""), [query,setQuery]=useState(""), [failed,setFailed]=useState<Record<string,boolean>>({}), [status,setStatus]=useState("");
   const track=library.tracks.find(t=>t.id===trackId)!;

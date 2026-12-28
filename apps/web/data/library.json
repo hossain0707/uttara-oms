@@ -325,7 +325,7 @@
     },
     {
       "id": "rukon-a",
-      "name": "Rukon syllabus A",
+      "name": "Rukon candidate syllabus ক",
       "url": "https://bjilibrary.com/member-syllabus/general-member-syllabus",
       "entries": [
         {
@@ -728,7 +728,7 @@
     },
     {
       "id": "rukon-b",
-      "name": "Rukon syllabus B",
+      "name": "Rukon candidate syllabus খ",
       "url": "https://bjilibrary.com/member-syllabus/educated-member-syllabus",
       "entries": [
         {
@@ -1391,8 +1391,159 @@
       ]
     },
     {
+      "id": "annual-a",
+      "name": "Annual Rukon syllabus ক",
+      "url": "https://bjilibrary.com/yearly-syllabus/yearly-syllabus-general",
+      "entries": [
+        {
+          "alternative": false,
+          "label": "২। তাফসীর তাফহীমুল কুরআন।",
+          "scope": false,
+          "section": "আল কুরআন",
+          "url": "https://bjilibrary.com/1778",
+          "title": "তাফসীর তাফহীমুল কুরআন।",
+          "cover": null
+        },
+        {
+          "alternative": true,
+          "label": "রাহে আমল ১ম খন্ড ।",
+          "scope": false,
+          "section": "আল-হাদিস",
+          "url": "https://bjilibrary.com/1836",
+          "title": "রাহে আমল ১ম খন্ড ।",
+          "cover": "https://bjilibrary.com/wp-content/uploads/2014/05/09_rahe_amol_01-750x390.jpg"
+        },
+        {
+          "alternative": false,
+          "label": "রিয়াদুস সালেহীন",
+          "scope": false,
+          "section": "আল-হাদিস",
+          "url": "https://bjilibrary.com/1866",
+          "title": "রিয়াদুস সালেহীন",
+          "cover": null
+        },
+        {
+          "alternative": false,
+          "label": "৫৮। সিরাতে ইবনে হিশাম (বাংলাদেশ ইসলামিক সেন্টার কর্তৃক প্রকাশিত) ইবনে হিশাম (রাহি.)।",
+          "scope": false,
+          "section": "সিরাত ও ইতিহাস",
+          "url": "https://bjilibrary.com/852",
+          "title": "সিরাতে ইবনে হিশাম (বাংলাদেশ ইসলামিক সেন্টার কর্তৃক প্রকাশিত) ইবনে হিশাম (রাহি.)।",
+          "cover": null
+        },
+        {
+          "alternative": false,
+          "label": "১৯। আদর্শ মানব মুহম্মদ (সা.) – অধ্যাপক এ.কে.এম নাজির আহমদ (রাহি)।",
+          "scope": false,
+          "section": "সিরাত ও ইতিহাস",
+          "url": "https://bjilibrary.com/5663",
+          "title": "আদর্শ মানব মুহম্মদ (সা.)",
+          "cover": "https://bjilibrary.com/wp-content/uploads/2020/01/3-750x411.jpg"
+        },
+        {
+          "alternative": false,
+          "label": "৩৯। আহসাবে রাসূলের জীবন কথা – ড. মুহাম্মাদ আবদুল মা’বুদ।",
+          "scope": false,
+          "section": "সিরাতে সাহাবা",
+          "url": "https://bjilibrary.com/1700",
+          "title": "আহসাবে রাসূলের জীবন কথা",
+          "cover": null
+        },
+        {
+          "alternative": false,
+          "label": "১। গঠনতন্ত্র, বাংলাদেশ জামায়াতে ইসলামী।",
+          "scope": false,
+          "section": "Continuing study",
+          "url": "https://bjilibrary.com/5400",
+          "title": "গঠনতন্ত্র, বাংলাদেশ জামায়াতে ইসলামী।",
+          "cover": null
+        },
+        {
+          "alternative": false,
+          "label": "২। সংগঠন পদ্ধতি, বাংলাদেশ জামায়াতে ইসলামী।",
+          "scope": false,
+          "section": "Continuing study",
+          "url": "https://bjilibrary.com/5405",
+          "title": "সংগঠন পদ্ধতি, বাংলাদেশ জামায়াতে ইসলামী।",
+          "cover": null
+        },
+        {
+          "alternative": false,
+          "label": "৩। তাওহীদ, রিসালাত ও আখিরাত – সাইয়েদ আবুল আ’লা মওদূদী (রাহি.)।",
+          "scope": false,
+          "section": "Continuing study",
+          "url": "https://bjilibrary.com/121",
+          "title": "তাওহীদ, রিসালাত ও আখিরাত",
+          "cover": null
+        },
+        {
+          "alternative": false,
+          "label": "৪। নামাজ রোযার হাকীকত – সাইয়েদ আবুল আ’লা মওদূদী (রাহি.)।",
+          "scope": false,
+          "section": "Continuing study",
+          "url": "https://bjilibrary.com/196",
+          "title": "নামাজ রোযার হাকীকত",
+          "cover": "https://bjilibrary.com/wp-content/uploads/2013/12/15_namaz_rojar_haqiqat-750x390.jpg"
+        },
+        {
+          "alternative": false,
+          "label": "৫। হেদায়াত – সাইয়েদ আবুল আ’লা মওদূদী (রাহি.)।",
+          "scope": false,
+          "section": "Continuing study",
+          "url": "https://bjilibrary.com/235",
+          "title": "হেদায়াত",
+          "cover": "https://bjilibrary.com/wp-content/uploads/2014/01/51_hedayat-750x384.jpg"
+        },
+        {
+          "alternative": false,
+          "label": "৬। ইসলামী রাষ্ট্র কীভাবে প্রতিষ্ঠিত হয় – সাইয়েদ আবুল আ’লা মওদূদী (রাহি.)।",
+          "scope": false,
+          "section": "Continuing study",
+          "url": "https://bjilibrary.com/144",
+          "title": "ইসলামী রাষ্ট্র কীভাবে প্রতিষ্ঠিত হয়",
+          "cover": null
+        },
+        {
+          "alternative": false,
+          "label": "৭। ইসলামী দাওয়াত ও কর্মনীতি – সাইয়েদ আবুল আ’লা মওদূদী (রাহি.)।",
+          "scope": false,
+          "section": "Continuing study",
+          "url": "https://bjilibrary.com/378",
+          "title": "ইসলামী দাওয়াত ও কর্মনীতি",
+          "cover": null
+        },
+        {
+          "alternative": false,
+          "label": "১১। ইসলামী আন্দোলন: সাফল্যের শর্তাবলী – সাইয়েদ আবুল আ’লা মওদূদী (রাহি.)।",
+          "scope": false,
+          "section": "Continuing study",
+          "url": "https://bjilibrary.com/152",
+          "title": "ইসলামী আন্দোলন: সাফল্যের শর্তাবলী",
+          "cover": null
+        },
+        {
+          "alternative": false,
+          "label": "২৩। জামায়াতে ইসলামীর ইতিকথা – অধ্যাপক এ.কে.এম নাজির আহমদ (রাহি)।",
+          "scope": false,
+          "section": "সিরাত ও ইতিহাস",
+          "url": "https://bjilibrary.com/6708",
+          "title": "জামায়াতে ইসলামীর ইতিকথা",
+          "cover": "https://bjilibrary.com/wp-content/uploads/2024/07/1-13-750x1144.jpg"
+        },
+        {
+          "alternative": false,
+          "label": "১৪। চরিত্র গঠনের মৌলিক উপাদান – নঈম সিদ্দিকী (রাহি.)।",
+          "scope": false,
+          "section": "Continuing study",
+          "url": "https://bjilibrary.com/117",
+          "title": "চরিত্র গঠনের মৌলিক উপাদান",
+          "cover": null
+        }
+      ]
+    },
+    {
       "id": "annual",
-      "name": "Annual study B",
+      "name": "Annual Rukon syllabus খ",
       "url": "https://bjilibrary.com/yearly-syllabus/yearly-syllabus-educated",
       "entries": [
         {

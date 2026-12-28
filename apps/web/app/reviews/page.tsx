@@ -18,6 +18,7 @@ type Report = {
   totals: Record<string, number>;
 };
 export default function Reviews() {
+  const [learning,setLearning]=useState<{name:string;email:string;plan:string;completed:number;total:number;year:number|null}[]>([]);
   const [items, setItems] = useState<Report[]>([]),
     [notes, setNotes] = useState<Record<string, string>>({}),
     [message, setMessage] = useState(""),
@@ -31,6 +32,7 @@ export default function Reviews() {
   }
   useEffect(() => {
     void load();
+    void api<{items:typeof learning}>("/reviews/learning").then(r=>setLearning(r.items)).catch(e=>setMessage(String(e)));
   }, []);
   async function review(r: Report, decision: string) {
     setBusy(true);
@@ -62,6 +64,7 @@ export default function Reviews() {
           {message}
         </div>
       )}
+      {learning.length>0&&<section className="panel"><h2>Assigned learning progress</h2><p>Self-reported progress for people who have you as their assigned reviewer.</p>{learning.map((l,i)=><article key={i}><h3>{l.name||l.email}</h3><p>{l.plan}{l.year?` · ${l.year}`:""} · {l.completed} / {l.total} tasks</p><progress aria-label={(l.name||l.email)+" learning progress"} value={l.completed} max={l.total||1}/></article>)}</section>}
       {!items.length && (
         <div className="panel">No submitted reports await your review.</div>
       )}
