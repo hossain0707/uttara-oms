@@ -1,4 +1,5 @@
 "use client";
+import SyllabusManager from "./SyllabusManager";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { metrics } from "./PersonalWorkspace";
@@ -153,6 +154,7 @@ export default function PersonalAssignments({ users }: { users: User[] }) {
           </button>
         </form>
       )}
+      {user && <SyllabusManager userId={user}/> }
     </div>
   );
 }

@@ -29,3 +29,5 @@ Reviewed 2026-11-22 against application baseline `f33c8bc` (PR #18). Production 
 - [Permission decisions and removal](ACCESS_ACTIONS.md)
 
 Current-status and operations documents supersede old chronology. The [original implementation plan](IMPLEMENTATION_PLAN.md) is historical context; it is not the current backlog. Provider quotas and dashboard values can change. Recheck them before a new release.
+
+- [Personal syllabus assignments](PERSONAL_SYLLABUS.md)
