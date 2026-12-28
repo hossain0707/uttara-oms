@@ -6,7 +6,7 @@
 3. Daily report auto-save with consent, visible Save Report, unlimited edits during the Bangladesh calendar day, server-enforced read-only past entries.
 4. Remove the greeting Edit profile shortcut; the existing Profile editor remains.
 5. Community Services hub reusing Blood Bank, events and emergency contacts. Categorized publications and private assistance requests with authorized Master/Thana administrator responses.
-6. Installed-phone-only lake theme, generated decorative day/night scenery, moving foliage, nonblocking touch ripples, sunrise/sunset and weather effects, still/reduced-motion modes.
+6. Installed-phone-only lake theme, generated decorative day/night scenery, moving foliage, nonblocking touch ripples, sunrise/sunset and weather effects, still/reduced-motion modes. The subsequently approved homepage uses sharp scenery with text and controls directly over it, without glass panels.
 7. Blood Bank dashboard redesign using live consenting donor/request counts and existing donor/request workflows.
 
 ## Security and data
