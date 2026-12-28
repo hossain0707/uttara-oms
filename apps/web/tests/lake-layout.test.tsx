@@ -1,5 +1,5 @@
 import {afterEach,expect,it,vi} from 'vitest';
-import {cleanup,render,screen,waitFor} from '@testing-library/react';
+import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
 import {readFileSync,writeFileSync} from 'node:fs';
 import PersonalWorkspace from '@/components/PersonalWorkspace';
 import NatureShell from '@/components/nature/NatureShell';
@@ -28,4 +28,6 @@ it('keeps a basic-user home on the lake and its language and nature controls com
   const attr=doc.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
   writeFileSync(process.env.LAKE_PREVIEW_OUTPUT,'<!doctype html><title>Installed phone layout - synthetic fixture</title><style>body{margin:0;padding:24px;background:#24333a;color:white;font:14px system-ui}section{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}iframe{border:1px solid #718a91}h1{font-size:18px}</style><h1>Synthetic installed-phone layout: 320 / 390 / 430 CSS pixels</h1><p>Actual app components and styles. Synthetic data only. No sign-in or account actions.</p><section>'+[320,390,430].map(w=>'<iframe title="Phone '+w+'" width="'+w+'" height="844" srcdoc="'+attr+'"></iframe>').join('')+'</section>');
  }
+ const scroll=vi.fn();Object.defineProperty(document.querySelector('.content')!,'scrollTo',{value:scroll});
+ fireEvent.click(screen.getByRole('button',{name:'Community services'}));await screen.findByRole('heading',{name:'Community Services'});expect(scroll).toHaveBeenCalledWith({top:0});
 });
