@@ -8,7 +8,7 @@ html[data-nature] body>aside[aria-label="Install mobile app"]{position:relative;
 /* The basic-user shell was the opaque sheet hiding the wallpaper. */
 html[data-nature] :is(.personal-shell,.app-shell,.main-area,.content,.personal-workspace){background:transparent}
 .nature-scene,.nature-light,.nature-water,.nature-stars,.nature-precipitation{position:absolute;inset:0}
-.nature-scene{background:url('/brand/nature-day.webp') center top/cover no-repeat;filter:brightness(.62) saturate(.95);transition:filter 3s ease}
+.nature-scene{background:url('/brand/nature-day.webp') center top/cover no-repeat;filter:blur(7px) brightness(.62) saturate(.95);transform:scale(1.06);transition:filter 3s ease}
 .nature-light{background:linear-gradient(180deg,#00151f38,#00151f18 40%,#00151f55);transition:background 3s}
 .nature-water{top:38%;background:repeating-radial-gradient(ellipse at 60% 70%,transparent 0 25px,#e8ffff12 29px,transparent 34px 64px);background-size:160% 80%;opacity:.45;animation:lake-drift 12s ease-in-out infinite alternate}
 .nature-leaf{position:absolute;top:2%;width:39px;height:21px;background:linear-gradient(25deg,#166b25,#93cb3e 60%,#d0e57a);border-radius:0 100% 0 100%;animation:leaf-breeze 8s ease-in-out infinite;transform-origin:0 50%;opacity:.65}
@@ -17,14 +17,14 @@ html[data-nature] :is(.personal-shell,.app-shell,.main-area,.content,.personal-w
 .nature-ripples:empty{display:none}
 .nature-ripple{position:absolute;width:18px;height:18px;border:1px solid #ecffffa0;border-radius:50%;box-shadow:0 0 6px #e0ffff80;transform:translate(-50%,-50%);animation:touch-wave 1.2s ease-out forwards}
 .nature-orb{position:absolute;right:20%;top:14%;width:50px;height:50px;background:#fff5b0;border-radius:50%;box-shadow:0 0 40px 20px #ffebad70;opacity:.25}
-html[data-nature=night] .nature-scene{background-image:url('/brand/nature-night.webp');filter:brightness(.8)}
+html[data-nature=night] .nature-scene{background-image:url('/brand/nature-night.webp');filter:blur(7px) brightness(.8)}
 html[data-nature=night] .nature-orb{display:none}
 html[data-nature=night] .nature-leaf{filter:brightness(.65)}
 html[data-nature=night] .nature-stars{background-image:radial-gradient(1px 1px at 13% 10%,#fff9 80%,transparent),radial-gradient(1px 1px at 69% 6%,#fff9 80%,transparent),radial-gradient(1px 1px at 38% 13%,#fff9 80%,transparent);animation:star-shimmer 7s ease-in-out infinite}
-html[data-nature=sunset] .nature-scene{filter:brightness(.6) sepia(.2) saturate(1.2)}
+html[data-nature=sunset] .nature-scene{filter:blur(7px) brightness(.6) sepia(.2) saturate(1.2)}
 html[data-nature=sunset] .nature-light{background:linear-gradient(#713f4833,#431b3730 40%,#00151f55)}
 html[data-nature=sunrise] .nature-light{background:linear-gradient(#6b492d33,#20322d30 50%,#00151f55)}
-html[data-weather=clouds] .nature-scene,html[data-weather=rain] .nature-scene{filter:saturate(.65) brightness(.55)}
+html[data-weather=clouds] .nature-scene,html[data-weather=rain] .nature-scene{filter:blur(7px) saturate(.65) brightness(.55)}
 html[data-weather=clouds] .nature-light{background:linear-gradient(110deg,#15243455,transparent,#15243455);background-size:200% 100%;animation:cloud-drift 35s ease-in-out infinite}
 html[data-weather=rain] .nature-precipitation{background:repeating-linear-gradient(108deg,transparent 0 37px,#d7f5ff65 38px,transparent 39px 83px);background-size:150px 120px;opacity:.45;animation:rain-fall .7s linear infinite}
 html[data-weather=snow] .nature-precipitation{background:radial-gradient(circle at 20% 10%,white 0 2px,transparent 3px),radial-gradient(circle at 75% 60%,white 0 3px,transparent 4px);background-size:130px 180px;animation:snow-fall 10s linear infinite}
@@ -122,3 +122,20 @@ html[data-nature] .personal-workspace button{background:transparent!important}
 html[data-nature] .personal-workspace button:is([aria-selected=true],[aria-pressed=true],.selected){outline:1px solid #d7f7a4;outline-offset:-2px;color:#d7f7a4!important}
 html[data-nature] .personal-workspace :is(.barfill,[role=progressbar]){background-color:#d7f7a4!important}
 html[data-nature] .personal-workspace :is(input,textarea,select){max-width:100%;min-width:0}
+
+/* Approved softer scenery; the interface remains sharp and readable. */
+html[data-nature] .personal-workspace .community-home{gap:16px;text-shadow:none;padding:8px 14px 0}
+html[data-nature] .personal-workspace .community-home :is(.home-welcome,.community-prayers,.community-feature,.community-blood-banner,.home-card:not(.calendar-view):not(.community-panel)){background:rgba(4,42,32,.88)!important;background-image:none!important;border:1px solid #d8ebcc80!important;border-radius:22px;padding:18px 16px;box-shadow:0 8px 24px #001b2530!important;min-width:0}
+html[data-nature] .personal-workspace .community-two{gap:12px}
+html[data-nature] .personal-workspace .community-two>.community-feature+.community-feature{padding-left:16px!important}
+html[data-nature] .personal-workspace .community-home :is(h2,h3,strong){color:#fffde9!important}
+html[data-nature] .personal-workspace .community-home :is(p,small){color:#e6eee5!important}
+html[data-nature] .personal-workspace .community-home .community-blood-banner{background:#075032!important}
+html[data-nature] .personal-workspace .community-home :is(.home-text-link,.home-card-heading button,.home-profile-link,.prayer-location button){background:#096039!important;border:1px solid #88bd9b!important;border-radius:12px;min-height:44px;padding:10px 12px!important;color:#fffde9!important;font-weight:650;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+html[data-nature] .personal-workspace .community-home .community-services button{background:#123e30!important;border:1px solid #7caa8b!important;border-radius:14px;min-height:88px;padding:12px 6px!important;color:#fffde9!important}
+html[data-nature] .personal-workspace .community-prayers .prayer-times>.is-next{background:#096039!important;border:1px solid #e1cb7a!important;border-radius:12px;color:#fffde9!important}
+html[data-nature] .personal-workspace .community-home :is(button,a):focus-visible{outline:3px solid #ffe09a;outline-offset:3px}
+html[data-nature] .personal-workspace .workspace-bottom-nav{background:#052d26ed!important;border-top:1px solid #abc8ac80;border-radius:20px 20px 0 0;box-shadow:0 -6px 24px #001b2530!important;padding-top:10px}
+html[data-nature] .personal-workspace .workspace-bottom-nav button{border-radius:16px;text-shadow:none;color:#f7f9e9!important}
+html[data-nature] .personal-workspace .workspace-bottom-nav button[aria-current=page]{background:#087540!important;color:#fffde9!important;box-shadow:inset 0 0 0 1px #8fcd9a!important}
+@media(max-width:360px){html[data-nature] .personal-workspace .community-home{padding-inline:10px}html[data-nature] .personal-workspace .community-home :is(.community-feature,.home-card:not(.calendar-view):not(.community-panel),.community-prayers){padding:16px 12px}html[data-nature] .personal-workspace .community-two{gap:10px}}
