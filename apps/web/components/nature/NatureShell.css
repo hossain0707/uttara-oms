@@ -96,3 +96,29 @@ html[data-nature] .community-home .prayer-times{gap:2px}
 html[data-nature] .community-home .prayer-times>div{font-size:clamp(10px,2.8vw,12px);padding:10px 0}
 html[data-nature] .community-home .prayer-times>div>span{white-space:nowrap}
 html[data-nature] .nature-water{opacity:.18}
+/* One readable installed-app theme across every workspace section. */
+html[data-nature] .personal-workspace{color:var(--lake-text);text-shadow:0 1px 4px #00121c}
+html[data-nature] .personal-workspace :is(.panel,.profile-card,.profile-cover,.photo-editor,.profile-privacy,.blood-card,.blood-hero,.blood-note,.blood-urgent-banner,.blood-live-stats>div,.library-card,.book-card,.report-book,.report-page,.report-month,.report-toolbar,.report-section,.report-table th,.report-table td,.calendar-view,.calendar-selected,.calendar-note,.calendar-tabs,.services-hero,.service-tile,.community-panel){background:transparent!important;background-image:none!important;box-shadow:none!important;color:var(--lake-text);backdrop-filter:none}
+html[data-nature] .personal-workspace :is(h1,h2,h3,h4,p,small,label,dt,dd,strong,span,a,th,td){color:inherit}
+html[data-nature] .personal-workspace :is(input:not([type=checkbox]),select,textarea,button){background:#052a3540!important;color:var(--lake-text)!important;border-color:#d7eee880!important;color-scheme:dark}
+html[data-nature] .personal-workspace option{background:#07313a;color:white}
+html[data-nature] .personal-workspace :is(input,textarea)::placeholder{color:#d5e5dd;opacity:1}
+html[data-nature] .workspace-mobile-toolbar{background:transparent!important;box-shadow:none;border:0;color:var(--lake-text)}
+html[data-nature] .workspace-current-section strong{color:var(--lake-text)}
+html[data-nature] .personal-workspace .workspace-bottom-nav button{background:transparent!important}
+html[data-nature] #application-surface{height:100dvh;min-height:0;overflow:hidden;padding-bottom:calc(132px + env(safe-area-inset-bottom))}
+html[data-nature] #application-surface :is(.personal-shell,.app-shell,.main-area){height:100%;min-height:0}
+html[data-nature] #application-surface :is(.personal-shell>.content,.workspace-shell>.main-area>.content){height:100%;overflow-y:auto;overscroll-behavior-y:contain;padding-bottom:16px}
+html[data-nature] .workspace-drawer[open]{background:#062b35ed;color:white}
+html[data-nature] .personal-workspace .workspace-side-menu button{color:white}
+html[data-nature] .nature-water{opacity:.25;animation:lake-drift 9s ease-in-out infinite alternate}
+html[data-nature] .nature-leaf:nth-of-type(3n){animation:leaf-fall 24s linear infinite;opacity:0}
+@keyframes leaf-fall{0%,45%{opacity:0;transform:translate3d(0,-60px,0) rotate(0)}48%{opacity:.7}90%{opacity:.6}100%{opacity:0;transform:translate3d(70px,100dvh,0) rotate(300deg)}}
+html[data-still=true] .nature-backdrop *{animation:none!important}
+@media(prefers-reduced-motion:reduce){html[data-nature] .nature-backdrop *{animation:none!important}}
+html[data-nature] .personal-workspace :is(div,section,article,header,footer,aside,table,thead,tbody,tr,th,td,fieldset,figure,form){background-color:transparent!important;background-image:none!important;box-shadow:none!important}
+html[data-nature] .personal-workspace :is(.report-book,.report-page,.report-ledger,.report-book-toolbar,.report-page-title,.report-mini-stats,.report-review-note,.report-lock){--paper:transparent;--ink:#f6fff9;--rule:#d7eee860;color:var(--lake-text)!important}
+html[data-nature] .personal-workspace button{background:transparent!important}
+html[data-nature] .personal-workspace button:is([aria-selected=true],[aria-pressed=true],.selected){outline:1px solid #d7f7a4;outline-offset:-2px;color:#d7f7a4!important}
+html[data-nature] .personal-workspace :is(.barfill,[role=progressbar]){background-color:#d7f7a4!important}
+html[data-nature] .personal-workspace :is(input,textarea,select){max-width:100%;min-width:0}
