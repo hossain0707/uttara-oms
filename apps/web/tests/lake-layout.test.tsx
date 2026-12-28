@@ -19,7 +19,7 @@ it('keeps a basic-user home on the lake and its language and nature controls com
  expect(getComputedStyle(document.querySelector('.nature-backdrop')!).zIndex).toBe('0');
  expect(getComputedStyle(document.querySelector('#application-surface')!).zIndex).toBe('1');
  expect(getComputedStyle(document.querySelector('.personal-shell')!).backgroundColor).toBe('rgba(0, 0, 0, 0)');
- expect(getComputedStyle(document.querySelector('.home-welcome')!).backgroundColor).toBe('rgba(4, 42, 32, 0.88)');
+ expect(getComputedStyle(document.querySelector('.home-welcome')!).backgroundColor).toBe('rgba(0, 0, 0, 0)');
  expect(getComputedStyle(document.querySelector('.sr-only')!).width).toBe('1px');
  const toggle=screen.getByRole('button',{name:'Nature theme settings'});expect(toggle.textContent).toBe('');expect(getComputedStyle(toggle).width).toBe('44px');
  expect(screen.getByRole('combobox',{name:'Homepage language'})).toBeTruthy();

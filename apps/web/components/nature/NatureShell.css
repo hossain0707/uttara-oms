@@ -8,7 +8,7 @@ html[data-nature] body>aside[aria-label="Install mobile app"]{position:relative;
 /* The basic-user shell was the opaque sheet hiding the wallpaper. */
 html[data-nature] :is(.personal-shell,.app-shell,.main-area,.content,.personal-workspace){background:transparent}
 .nature-scene,.nature-light,.nature-water,.nature-stars,.nature-precipitation{position:absolute;inset:0}
-.nature-scene{background:url('/brand/nature-day.webp') center top/cover no-repeat;filter:blur(7px) brightness(.62) saturate(.95);transform:scale(1.06);transition:filter 3s ease}
+.nature-scene{background:url('/brand/nature-day.webp') center top/cover no-repeat;filter:blur(0px) brightness(.85) saturate(1.05);transform:scale(1.06);transition:filter 3s ease}
 .nature-light{background:linear-gradient(180deg,#00151f38,#00151f18 40%,#00151f55);transition:background 3s}
 .nature-water{top:38%;background:repeating-radial-gradient(ellipse at 60% 70%,transparent 0 25px,#e8ffff12 29px,transparent 34px 64px);background-size:160% 80%;opacity:.45;animation:lake-drift 12s ease-in-out infinite alternate}
 .nature-leaf{position:absolute;top:2%;width:39px;height:21px;background:linear-gradient(25deg,#166b25,#93cb3e 60%,#d0e57a);border-radius:0 100% 0 100%;animation:leaf-breeze 8s ease-in-out infinite;transform-origin:0 50%;opacity:.65}
@@ -17,14 +17,14 @@ html[data-nature] :is(.personal-shell,.app-shell,.main-area,.content,.personal-w
 .nature-ripples:empty{display:none}
 .nature-ripple{position:absolute;width:18px;height:18px;border:1px solid #ecffffa0;border-radius:50%;box-shadow:0 0 6px #e0ffff80;transform:translate(-50%,-50%);animation:touch-wave 1.2s ease-out forwards}
 .nature-orb{position:absolute;right:20%;top:14%;width:50px;height:50px;background:#fff5b0;border-radius:50%;box-shadow:0 0 40px 20px #ffebad70;opacity:.25}
-html[data-nature=night] .nature-scene{background-image:url('/brand/nature-night.webp');filter:blur(7px) brightness(.8)}
+html[data-nature=night] .nature-scene{background-image:url('/brand/nature-night.webp');filter:blur(0px) brightness(.95)}
 html[data-nature=night] .nature-orb{display:none}
 html[data-nature=night] .nature-leaf{filter:brightness(.65)}
 html[data-nature=night] .nature-stars{background-image:radial-gradient(1px 1px at 13% 10%,#fff9 80%,transparent),radial-gradient(1px 1px at 69% 6%,#fff9 80%,transparent),radial-gradient(1px 1px at 38% 13%,#fff9 80%,transparent);animation:star-shimmer 7s ease-in-out infinite}
-html[data-nature=sunset] .nature-scene{filter:blur(7px) brightness(.6) sepia(.2) saturate(1.2)}
+html[data-nature=sunset] .nature-scene{filter:blur(0px) brightness(.6) sepia(.2) saturate(1.2)}
 html[data-nature=sunset] .nature-light{background:linear-gradient(#713f4833,#431b3730 40%,#00151f55)}
 html[data-nature=sunrise] .nature-light{background:linear-gradient(#6b492d33,#20322d30 50%,#00151f55)}
-html[data-weather=clouds] .nature-scene,html[data-weather=rain] .nature-scene{filter:blur(7px) saturate(.65) brightness(.55)}
+html[data-weather=clouds] .nature-scene,html[data-weather=rain] .nature-scene{filter:blur(0px) saturate(.65) brightness(.55)}
 html[data-weather=clouds] .nature-light{background:linear-gradient(110deg,#15243455,transparent,#15243455);background-size:200% 100%;animation:cloud-drift 35s ease-in-out infinite}
 html[data-weather=rain] .nature-precipitation{background:repeating-linear-gradient(108deg,transparent 0 37px,#d7f5ff65 38px,transparent 39px 83px);background-size:150px 120px;opacity:.45;animation:rain-fall .7s linear infinite}
 html[data-weather=snow] .nature-precipitation{background:radial-gradient(circle at 20% 10%,white 0 2px,transparent 3px),radial-gradient(circle at 75% 60%,white 0 3px,transparent 4px);background-size:130px 180px;animation:snow-fall 10s linear infinite}
@@ -49,7 +49,7 @@ html[data-nature] .personal-workspace .workspace-bottom-nav button[aria-current=
 html[data-nature] .personal-workspace{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 /* No scenic spacer, glass sheet or tinted card: homepage content is on the lake itself. */
 html[data-nature] .personal-workspace .community-home{color:var(--lake-text);padding:4px 18px 0;gap:18px;text-shadow:0 1px 4px #00121c}
-html[data-nature] .personal-workspace .community-home :is(.home-welcome,.community-prayers,.community-feature,.community-blood-banner,.home-card:not(.calendar-view):not(.community-panel)){
+html[data-nature] .personal-workspace .community-home :where(.home-welcome,.community-prayers,.community-feature,.community-blood-banner,.home-card:not(.calendar-view):not(.community-panel)){
  background:none!important;background-image:none!important;border:0!important;border-radius:0;box-shadow:none;backdrop-filter:none;animation:none;color:var(--lake-text);padding:16px 0;min-height:0
 }
 html[data-nature] .personal-workspace .community-home .home-welcome{padding:12px 0;min-height:88px;gap:14px}
@@ -123,19 +123,69 @@ html[data-nature] .personal-workspace button:is([aria-selected=true],[aria-press
 html[data-nature] .personal-workspace :is(.barfill,[role=progressbar]){background-color:#d7f7a4!important}
 html[data-nature] .personal-workspace :is(input,textarea,select){max-width:100%;min-width:0}
 
-/* Approved softer scenery; the interface remains sharp and readable. */
-html[data-nature] .personal-workspace .community-home{gap:16px;text-shadow:none;padding:8px 14px 0}
-html[data-nature] .personal-workspace .community-home :is(.home-welcome,.community-prayers,.community-feature,.community-blood-banner,.home-card:not(.calendar-view):not(.community-panel)){background:rgba(4,42,32,.88)!important;background-image:none!important;border:1px solid #d8ebcc80!important;border-radius:22px;padding:18px 16px;box-shadow:0 8px 24px #001b2530!important;min-width:0}
+
+/* Emerald and gold: shared installed-phone surfaces, actual content and actions. */
+.premium-quick-links{display:none}
+html[data-nature]{--lake-gold:#e4cb79;--lake-text:#fffceb;--lake-muted:#e0eadc;--lake-panel:linear-gradient(145deg,#075237d9,#001d16ed)}
+html[data-nature] .nature-light{background:linear-gradient(180deg,#00151f08,#00181012 22%,#001b16a8 45%,#001510b8)}
+html[data-nature] .personal-workspace{font-family:inherit;text-shadow:0 1px 2px #001b19}
+html[data-nature] .workspace-home-toolbar{padding:12px 16px 4px}
+html[data-nature] .workspace-home-brand{position:relative;padding-bottom:14px}
+html[data-nature] .workspace-home-brand:after{content:'';position:absolute;bottom:0;left:46px;width:94px;height:5px;border-top:2px solid var(--lake-gold);border-radius:50%;transform:rotate(-3deg)}
+html[data-nature] .workspace-home-toolbar .brand-emblem{width:34px;height:42px}
+html[data-nature] .workspace-home-toolbar .workspace-home-brand strong{font-size:clamp(13px,3.7vw,17px)}
+html[data-nature] .home-language-picker select{border:1px solid var(--lake-gold);border-radius:24px;background:#00332699;padding:8px;width:82px;max-width:82px;color:var(--lake-text)}
+html[data-nature] .personal-workspace .community-home{padding:4px 14px 0;gap:14px;text-shadow:0 1px 2px #001b19}
+html[data-nature] .personal-workspace :is(.panel,.profile-card,.photo-editor,.profile-privacy,.blood-card,.blood-hero,.blood-note,.blood-urgent-banner,.library-card,.book-card,.report-book,.report-month,.report-toolbar,.calendar-view,.services-hero,.service-tile,.community-panel,.syllabus-personal,.syllabus-manager){background:var(--lake-panel)!important;border:1px solid #d4bd6caa!important;border-radius:18px;box-shadow:inset 0 1px 0 #deedc91c,0 6px 18px #00171038!important;color:var(--lake-text)!important}
+html[data-nature] .personal-workspace .community-home :is(.community-prayers,.community-feature,.community-blood-banner,.home-card:not(.calendar-view):not(.community-panel)){background:var(--lake-panel)!important;border:1px solid #d4bd6cdd!important;border-radius:18px;padding:16px 14px;box-shadow:inset 0 1px 0 #deedc930,0 4px 12px #00171030!important;min-width:0}
+html[data-nature] .personal-workspace .community-home .home-welcome{min-height:150px;background:none!important;border:0!important;box-shadow:none!important;align-items:center;padding:12px 6px;gap:12px}
+html[data-nature] .personal-workspace .home-welcome .home-avatar{width:65px;height:65px;min-width:65px;border:2px solid var(--lake-gold);box-shadow:0 2px 12px #001b1970!important}
+html[data-nature] .personal-workspace .home-welcome>div:nth-child(2){flex:0 1 205px}
+html[data-nature] .personal-workspace .home-welcome p{font-size:14px}
+html[data-nature] .personal-workspace .home-welcome h2{font-size:26px;line-height:1.25}
+html[data-nature] .personal-workspace .community-home :is(h2,h3,strong){color:var(--lake-text)!important}
+html[data-nature] .personal-workspace .community-home :is(p,small){color:var(--lake-muted)!important}
+html[data-nature] .personal-workspace .community-home :is(.home-profile-link,.home-text-link,.home-card-heading button,.prayer-location button){display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border:1px solid var(--lake-gold)!important;border-radius:24px;background:#00422ccc!important;color:var(--lake-text)!important;padding:8px 12px!important;font-weight:600;text-decoration:none}
+html[data-nature] .personal-workspace .community-home .home-profile-link{margin-top:8px;font-size:12px}
 html[data-nature] .personal-workspace .community-two{gap:12px}
-html[data-nature] .personal-workspace .community-two>.community-feature+.community-feature{padding-left:16px!important}
-html[data-nature] .personal-workspace .community-home :is(h2,h3,strong){color:#fffde9!important}
-html[data-nature] .personal-workspace .community-home :is(p,small){color:#e6eee5!important}
-html[data-nature] .personal-workspace .community-home .community-blood-banner{background:#075032!important}
-html[data-nature] .personal-workspace .community-home :is(.home-text-link,.home-card-heading button,.home-profile-link,.prayer-location button){background:#096039!important;border:1px solid #88bd9b!important;border-radius:12px;min-height:44px;padding:10px 12px!important;color:#fffde9!important;font-weight:650;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-html[data-nature] .personal-workspace .community-home .community-services button{background:#123e30!important;border:1px solid #7caa8b!important;border-radius:14px;min-height:88px;padding:12px 6px!important;color:#fffde9!important}
-html[data-nature] .personal-workspace .community-prayers .prayer-times>.is-next{background:#096039!important;border:1px solid #e1cb7a!important;border-radius:12px;color:#fffde9!important}
-html[data-nature] .personal-workspace .community-home :is(button,a):focus-visible{outline:3px solid #ffe09a;outline-offset:3px}
-html[data-nature] .personal-workspace .workspace-bottom-nav{background:#052d26ed!important;border-top:1px solid #abc8ac80;border-radius:20px 20px 0 0;box-shadow:0 -6px 24px #001b2530!important;padding-top:10px}
-html[data-nature] .personal-workspace .workspace-bottom-nav button{border-radius:16px;text-shadow:none;color:#f7f9e9!important}
-html[data-nature] .personal-workspace .workspace-bottom-nav button[aria-current=page]{background:#087540!important;color:#fffde9!important;box-shadow:inset 0 0 0 1px #8fcd9a!important}
-@media(max-width:360px){html[data-nature] .personal-workspace .community-home{padding-inline:10px}html[data-nature] .personal-workspace .community-home :is(.community-feature,.home-card:not(.calendar-view):not(.community-panel),.community-prayers){padding:16px 12px}html[data-nature] .personal-workspace .community-two{gap:10px}}
+html[data-nature] .personal-workspace .community-two>.community-feature+.community-feature{padding-left:14px!important}
+html[data-nature] .community-home .community-feature>svg,html[data-nature] .community-home .community-updates>svg{color:var(--lake-gold)}
+html[data-nature] .personal-workspace .community-home .community-feature{padding:14px;position:relative}
+html[data-nature] .community-home .community-feature h3{font-size:17px;line-height:1.4;margin:8px 0}
+html[data-nature] .community-home .community-feature p{font-size:12px;margin:8px 0;line-height:1.5}
+html[data-nature] .community-home .community-feature p[lang=ar]{font-size:20px;line-height:1.8}
+html[data-nature] .community-home .prayer-card-top{align-items:flex-start;flex-wrap:wrap;gap:8px}
+html[data-nature] .community-home .prayer-card-top h3{font-size:18px;line-height:1.4}
+html[data-nature] .community-home .next-prayer{margin-left:auto;font-size:11px;gap:6px}
+html[data-nature] .community-home .next-prayer span{font-size:14px}
+html[data-nature] .personal-workspace .community-prayers .prayer-times{background:#00503575!important;border-radius:12px;padding:6px 0}
+html[data-nature] .personal-workspace .community-prayers .prayer-times>div{border-color:#d4bd6c66;color:var(--lake-text);padding:8px 0;gap:6px}
+html[data-nature] .personal-workspace .community-prayers .prayer-times svg{color:var(--lake-gold)}
+html[data-nature] .personal-workspace .community-prayers .prayer-times>.is-next{background:#08734880!important;border-radius:10px;outline:1px solid #d4bd6c80;outline-offset:-1px}
+html[data-nature] .personal-workspace .premium-quick-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+html[data-nature] .personal-workspace .premium-quick-links>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--lake-panel)!important;border:1px solid #d4bd6cdd!important;border-radius:15px;min-height:98px;min-width:0;padding:12px 5px!important;color:var(--lake-text)!important;text-align:center;line-height:1.4;font-size:12px;font-weight:650;white-space:normal}
+html[data-nature] .premium-quick-links svg{color:var(--lake-gold);flex-shrink:0}
+html[data-nature] .personal-workspace .premium-quick-links>.premium-blood-link{background:linear-gradient(150deg,#a6231dde,#420c0bf0)!important}
+html[data-nature] .personal-workspace .premium-blood-link svg{color:#fff5dd}
+html[data-nature] .personal-workspace .premium-updates{display:block}
+html[data-nature] .personal-workspace .premium-updates .home-event-card,html[data-nature] .personal-workspace .community-home>.community-blood-banner{display:none}
+html[data-nature] .personal-workspace .home-announcement-card{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:6px 12px;width:100%;align-items:center;text-align:left}
+html[data-nature] .home-announcement-card>svg{grid-row:1/3}
+html[data-nature] .home-announcement-card h3{margin:0}
+html[data-nature] .home-announcement-card p{grid-column:2;margin:0;font-size:12px}
+html[data-nature] .home-announcement-card>span{grid-column:3;grid-row:1/3;font-size:11px;color:var(--lake-gold)}
+html[data-nature] .personal-workspace .community-home .community-services button{border-radius:12px;border:1px solid #d4bd6c70!important;background:#00422caa!important;min-height:80px}
+html[data-nature] .personal-workspace :is(input:not([type=checkbox]),select,textarea){background:#002a22cf!important;border-color:#d4bd6c99!important;color:var(--lake-text)!important;border-radius:12px}
+html[data-nature] .personal-workspace .workspace-bottom-nav{left:8px;right:8px;bottom:calc(6px + env(safe-area-inset-bottom));padding:5px 5px;border:1px solid var(--lake-gold);border-radius:24px;background:#00291fec!important;box-shadow:inset 0 1px 0 #f6e5a755,0 4px 18px #00171080!important;gap:2px}
+html[data-nature] .personal-workspace .workspace-bottom-nav button{border-radius:18px;color:var(--lake-text)!important;min-height:54px;text-shadow:none}
+html[data-nature] .personal-workspace .workspace-bottom-nav button[aria-current=page]{background:linear-gradient(140deg,#78a65399,#075037e6)!important;box-shadow:inset 0 0 0 1px var(--lake-gold)!important;color:#ffe79b!important}
+html[data-nature] .personal-workspace :is(button,a,input,select,textarea):focus-visible{outline:3px solid #f9df88;outline-offset:3px}
+html[data-nature] .personal-workspace .workspace-drawer{border-color:var(--lake-gold);background:#00291ff5!important}
+html[data-nature] .nature-settings-toggle{color:var(--lake-gold)}
+@media(max-width:360px){html[data-nature] .personal-workspace .community-home{padding-inline:10px}html[data-nature] .personal-workspace .premium-quick-links{gap:6px}html[data-nature] .personal-workspace .premium-quick-links>button{font-size:11px}html[data-nature] .community-home .prayer-card-top h3{font-size:16px}}
+
+/* This shortcut already appears in the four-service row. */
+html[data-nature] .personal-workspace .community-services button[data-service=SERVICE]{display:none}
+
+/* Compact previews open the existing full reading and dua content. */
+html[data-nature] .personal-workspace .community-home .community-feature :is(p,small){display:none}
