@@ -62,7 +62,10 @@ def resolved(db, row):
         education = settings.get('education', '')
         stage = 'EXISTING' if category == 'RUKON' else ('CANDIDATE' if settings.get('stage') == 'CANDIDATE' or details.get('candidate_since') else '')
     if plan == 'AUTO':
-        if stage == 'CANDIDATE' or category == 'RUKON':
+        if not category:
+            missing.append('category')
+            plan = ''
+        elif stage == 'CANDIDATE' or category == 'RUKON':
             if not education: missing.append('education')
             if not stage: missing.append('stage')
             plan = ('annual-a' if education == 'SECONDARY_OR_BELOW' else 'annual') if stage == 'EXISTING' else ('rukon-a' if education == 'SECONDARY_OR_BELOW' else 'rukon-b')
@@ -159,6 +162,10 @@ def managed_save(user_id:UUID, body:ManagedSetup, actor:Actor=Depends(current_ac
     expected = ('annual-a' if body.settings.education=='SECONDARY_OR_BELOW' else 'annual') if body.settings.stage=='EXISTING' or view['category']=='RUKON' else ('rukon-a' if body.settings.education=='SECONDARY_OR_BELOW' else 'rukon-b')
     if body.plan in ('rukon-a','rukon-b','annual-a','annual') and body.plan!=expected:
         raise HTTPException(422,'Plan does not match education and study stage')
+    category_plan = {'SUPPORTER':'supporter','ASSOCIATE':'associate','WORKER':'worker'}.get(view['category'],'')
+    appropriate = expected if view['category']=='RUKON' or body.settings.stage=='CANDIDATE' else category_plan
+    if body.plan != 'AUTO' and body.plan != appropriate:
+        raise HTTPException(422, 'Plan does not match this person’s category and study stage')
     s=state(row)
     s['managed']={'category':view['category'],'settings':body.settings.model_dump(),'plan':body.plan,'approve_local_plan':body.approve_local_plan,'approved_plan':body.plan if body.plan!='AUTO' else {'SUPPORTER':'supporter','ASSOCIATE':'associate'}.get(view['category'],''),'note':body.note,'by':str(actor.id)}
     save_state(db,row,s)

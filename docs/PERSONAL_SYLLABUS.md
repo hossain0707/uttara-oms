@@ -29,3 +29,9 @@ Reading pages reuse the existing private reading list. Different catalog labels 
 Deploy the API and verify `/health/ready` before relying on the new syllabus UI. Publish the frontend from the same reviewed commit. No migration or runtime privilege change is needed. Rolling back the application leaves encrypted learning records intact; legacy goal updates must retain the compatibility preservation added in this release to avoid losing the syllabus key.
 
 Validation covers official versus self-reported category, candidate/annual routing, education mismatch, local approval invalidation, owner isolation, choice validation, stale writes, preserved legacy assignment writes, annual rollover, private reviewer aggregates and duplicate source-book labels. Frontend tests cover personal source status, missing details, versioned checkpoint saves and recoverable connection failure.
+
+## Release validation
+
+2026-12-28: the synthetic installed Worker layout was checked in Chromium at 320, 390 and 430 CSS pixels. Document widths matched viewport widths at all three sizes; no input/select/button extended beyond the viewport, and the main syllabus surface remained transparent. This was browser-based fixture validation, not physical-device Safari testing. The temporary preview fixture is removed from the final production tree.
+
+The feature head passed PostgreSQL quality, dependency-security and container smoke workflows on PR #33. Final release checks are rerun after removal of the fixture and the additional category-mismatch guard. The production release is not considered complete until Render is Live and the Pages production deployment succeeds.

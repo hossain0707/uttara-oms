@@ -126,3 +126,10 @@ def test_official_membership_wins_over_self_reported_category(context):
     r=c.put('/api/v1/self/profile',json={'expected_version':1,'details':{'full_name':'Synthetic learner','category':'RUKON','consent':True}})
     assert r.status_code==200
     assert c.get('/api/v1/self/syllabus').json()['plan']=='worker'
+
+
+def test_leader_cannot_assign_a_mismatched_category_plan(context):
+    c,h,w,u,_=context;assert profile(c,'SUPPORTER').status_code==200
+    h['actor']=w['admin']
+    r=c.put(f'/api/v1/access/personal/{w["editor"].id}/syllabus',json={'expected_version':1,'settings':{},'plan':'worker'})
+    assert r.status_code==422

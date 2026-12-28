@@ -4,7 +4,7 @@ import {api} from '@/lib/api';
 import SyllabusSettings from './SyllabusSettings';
 import {defaultSyllabusSettings,type SyllabusState,type SyllabusSettings as Settings} from '@/lib/syllabus';
 import './Syllabus.css';
-const plans=[['AUTO','Automatic • use status and education'],['supporter','Supporter • Beginner'],['associate','Associate • Foundation'],['worker','Worker'],['rukon-a','Rukon candidate ক'],['rukon-b','Rukon candidate খ'],['annual-a','Annual Rukon ক'],['annual','Annual Rukon খ'],['higher','Optional higher study']];
+const plans=[['AUTO','Automatic • use status and education'],['supporter','Supporter • Beginner'],['associate','Associate • Foundation'],['worker','Worker'],['rukon-a','Rukon candidate ক'],['rukon-b','Rukon candidate খ'],['annual-a','Annual Rukon ক'],['annual','Annual Rukon খ']];
 export default function SyllabusManager({userId}:{userId:string}){
  const [data,setData]=useState<SyllabusState|null>(null),[settings,setSettings]=useState<Settings>(defaultSyllabusSettings),[plan,setPlan]=useState('AUTO'),[approved,setApproved]=useState(false),[note,setNote]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  async function load(){setMessage('');try{const s=await api<SyllabusState>('/access/personal/'+userId+'/syllabus');setData(s);setSettings({...defaultSyllabusSettings,...s.settings});setApproved(s.local_approved);setNote(s.note);setPlan(s.assignment_mode||'AUTO');}catch(e){setMessage(e instanceof Error?e.message:String(e));}}
