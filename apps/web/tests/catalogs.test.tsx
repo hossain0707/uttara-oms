@@ -1,11 +1,12 @@
-import {afterEach,expect,it,vi} from 'vitest';
+import {beforeEach,afterEach,expect,it,vi} from 'vitest';
 import {cleanup,render,screen,fireEvent} from '@testing-library/react';
 import {useState} from 'react';
 import SearchSelect,{matchesChoice,type Choice} from '@/components/SearchSelect';
 import AddressFields from '@/components/AddressFields';
 import catalogs from '@/data/catalogs.json';
 import geo from '@/data/bangladesh.json';
-afterEach(cleanup);
+beforeEach(()=>{vi.spyOn(HTMLInputElement.prototype,'getBoundingClientRect').mockReturnValue({left:16,top:120,bottom:164,width:280,right:296,height:44,x:16,y:120,toJSON:()=>({})});});
+afterEach(()=>{cleanup();vi.restoreAllMocks();});
 it('matches Bengali prefixes, English keywords and spelling aliases',()=>{
  const x:Choice={id:'uttara',name:'Uttara Model Thana',bn:'উত্তরা মডেল থানা',aliases:['Uttora'],group:'Dhaka'};
  for(const q of ['উত্ত','UTT','uttora','model dhaka']) expect(matchesChoice(x,q)).toBe(true);

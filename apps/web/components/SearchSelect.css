@@ -1,0 +1,17 @@
+.suggestion-field{position:relative;min-width:0}
+.suggestion-menu{position:fixed;z-index:1000;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#fff;color:#153c2b;border:1px solid #9bbbab;border-radius:12px;box-shadow:0 10px 30px #001b2638;isolation:isolate;text-shadow:none;box-sizing:border-box}
+.suggestion-menu ul{padding:0;margin:0;list-style:none}
+.suggestion-menu [role=option]{min-height:48px;padding:12px;cursor:pointer;border-bottom:1px solid #d7e5dc;line-height:1.45;overflow-wrap:anywhere}
+.suggestion-menu [role=option]:hover,.suggestion-menu [role=option][aria-selected=true]{background:#def0e4;color:#123b2a}
+.suggestion-menu strong{display:block;font-size:15px;color:inherit}
+.suggestion-menu .suggestion-option-detail{display:block;font-size:12px;color:#3b5d4c;margin-top:3px}
+.suggestion-menu .suggestion-help{font-size:12px;padding:10px 12px;margin:0;line-height:1.5;color:#3b5d4c}
+.suggestion-menu .suggestion-close{display:block;min-height:44px;width:100%;padding:10px;border:0;border-top:1px solid #9bbbab;background:#edf6f0;color:#153c2b;font:inherit;cursor:pointer}
+.suggestion-close:focus-visible{outline:2px solid #1b7251;outline-offset:-4px}
+html[data-nature] .suggestion-menu,html[data-nature] .personal-workspace .suggestion-menu{background:#063b2c!important;background-image:none!important;color:#fffceb!important;border:1px solid #d4bd6c!important;box-shadow:0 10px 30px #0008!important;backdrop-filter:none;opacity:1}
+html[data-nature] .suggestion-menu [role=option]{background:#063b2c!important;color:#fffceb!important;border-color:#719479}
+html[data-nature] .suggestion-menu [role=option]:hover{background:#155c43!important}
+html[data-nature] .suggestion-menu [role=option][aria-selected=true]{background:#e4cb79!important;color:#082f23!important}
+html[data-nature] .suggestion-menu .suggestion-option-detail,html[data-nature] .suggestion-menu .suggestion-help{color:#d6e7d9!important}
+html[data-nature] .suggestion-menu [role=option][aria-selected=true] .suggestion-option-detail{color:#23452e!important}
+html[data-nature] .suggestion-menu .suggestion-close{background:#07432f!important;color:#fffceb!important;border-color:#d4bd6c!important}

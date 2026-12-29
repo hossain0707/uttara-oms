@@ -4,7 +4,7 @@ import Library from '@/components/Library';
 import library from '@/data/library.json';
 afterEach(cleanup);
 it('searches by English keywords, filters subjects and links directly to the source',()=>{
- render(<Library books={[]} onAdd={vi.fn()} onManage={vi.fn()}/>);
+ render(<Library books={[]} defaultTrack="worker" onAdd={vi.fn()} onManage={vi.fn()}/>);
  fireEvent.change(screen.getByLabelText('Find a book'),{target:{value:'namaz'}});
  expect(screen.getByRole('link',{name:'Read on BJILibrary'}).getAttribute('href')).toBe('https://bjilibrary.com/196');
  expect(screen.getByRole('link',{name:'Read on BJILibrary'}).getAttribute('rel')).toContain('noreferrer');
@@ -15,10 +15,10 @@ it('searches by English keywords, filters subjects and links directly to the sou
 });
 it('stages a book without changing progress and prevents a duplicate reading entry',()=>{
  const add=vi.fn(); const book=library.tracks[0].entries[0];
- const view=render(<Library books={[]} onAdd={add} onManage={vi.fn()}/>);
+ const view=render(<Library books={[]} defaultTrack="worker" onAdd={add} onManage={vi.fn()}/>);
  fireEvent.click(screen.getAllByRole('button',{name:'Add to my reading'})[0]);
  expect(add).toHaveBeenCalledWith({title:book.title,total_pages:0,completed_pages:0});
- view.rerender(<Library books={[{title:book.title,total_pages:100,completed_pages:25}]} onAdd={add} onManage={vi.fn()}/>);
+ view.rerender(<Library defaultTrack="worker" books={[{title:book.title,total_pages:100,completed_pages:25}]} onAdd={add} onManage={vi.fn()}/>);
  expect((screen.getByRole('button',{name:'In my reading list'}) as HTMLButtonElement).disabled).toBe(true);
  expect(screen.getByText('25 / 100 pages')).toBeTruthy();
 });

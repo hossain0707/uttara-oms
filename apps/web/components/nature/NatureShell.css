@@ -189,3 +189,9 @@ html[data-nature] .personal-workspace .community-services button[data-service=SE
 
 /* Compact previews open the existing full reading and dua content. */
 html[data-nature] .personal-workspace .community-home .community-feature :is(p,small){display:none}
+
+/* Floating controls remain solid; focus stays visible without a glowing halo. */
+html[data-nature] .personal-workspace :is(input,select,textarea):focus{box-shadow:none!important;outline:2px solid #e4cb79;outline-offset:2px}
+html[data-nature] :is(select,option,optgroup){color-scheme:dark}
+html[data-nature] option,html[data-nature] optgroup{background:#063b2c!important;color:#fffceb!important}
+html[data-nature] option:checked{background:#d4bd6c!important;color:#082f23!important}
