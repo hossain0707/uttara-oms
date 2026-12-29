@@ -2,6 +2,7 @@ import {afterEach,expect,it,vi} from 'vitest';
 import {cleanup,render,screen,fireEvent,waitFor} from '@testing-library/react';
 import {useState} from 'react';
 import {api} from '@/lib/api';
+import BloodBank from '@/components/BloodBank';
 import AddressFields from '@/components/AddressFields';
 import AccountVerification from '@/components/AccountVerification';
 import VerificationNotice,{useVerification} from '@/components/VerificationNotice';
@@ -31,4 +32,9 @@ it('reviews an account with its expected revision, without granting roles',async
  render(<AccountVerification/>);await screen.findByText('New User');fireEvent.click(screen.getByRole('button',{name:'Review account'}));fireEvent.change(screen.getByRole('textbox',{name:'Message to user (optional)'}),{target:{value:'Welcome'}});fireEvent.click(screen.getByRole('button',{name:'Confirm review'}));
  await waitFor(()=>expect(vi.mocked(api).mock.calls.some(([path,opts])=>path==='/verification/accounts/synthetic/review'&&opts?.method==='POST'&&JSON.parse(String(opts.body)).expected_review_id==='review-1')).toBe(true));
  expect(vi.mocked(api).mock.calls.some(([path])=>path.includes('/roles'))).toBe(false);
+});
+
+it('requires a hospital area before a blood request can advance',()=>{
+ render(<BloodBank initialView="create" onProfile={vi.fn()}/>);fireEvent.change(screen.getByRole('combobox',{name:'Blood group'}),{target:{value:'A+'}});fireEvent.click(screen.getByRole('button',{name:'Continue'}));
+ expect((screen.getByRole('textbox',{name:'Area / optional public location details'}) as HTMLTextAreaElement).required).toBe(true);
 });
