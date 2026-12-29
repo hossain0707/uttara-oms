@@ -16,6 +16,7 @@ it('keeps two equal-grid previews with visible Arabic, meanings and a Hadith und
  expect(screen.getByText('আজকের হাদিস')).toBeTruthy();
  for(const el of document.querySelectorAll('.faith-preview p,.faith-reference'))expect(getComputedStyle(el).display).not.toBe('none');
  expect(document.querySelectorAll('.faith-preview p[lang=ar][dir=rtl]')).toHaveLength(2);
+ for(const el of document.querySelectorAll('.faith-meaning'))expect(getComputedStyle(el).display).toBe('-webkit-box');
  expect(screen.getAllByRole('button',{name:'বিস্তারিত পড়ুন'})).toHaveLength(2);
  if(process.env.FAITH_PREVIEW_OUTPUT)writeFileSync(process.env.FAITH_PREVIEW_OUTPUT,'<!doctype html><html data-nature="night"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+document.querySelector('#faith-test-styles')!.textContent+'body{margin:0;background:#00372d} .personal-workspace{max-width:430px;margin:auto;padding:12px}</style></head><body>'+document.body.innerHTML+'</body></html>');
 });
