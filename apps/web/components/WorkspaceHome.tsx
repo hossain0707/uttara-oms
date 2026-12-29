@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useRef,useState,type RefObject} from 'react';
+import DailyFaithCards from './community/DailyFaithCards';
 import VerifiedBadge from './VerifiedBadge';
 import CalendarView from './calendar/CalendarView';
 import ServicesHub from './community/ServicesHub';
@@ -7,7 +8,7 @@ import {homeText,homeNumber,type HomeLanguage} from '@/lib/home-language';
 import PrayerCard from './community/PrayerCard';
 import CommunityPanel from './community/CommunityPanel';
 import {api} from '@/lib/api';
-import {dailyReadings,dailyDuas,dailyIndex,type CommunityItem} from '@/lib/community';
+import {type CommunityItem} from '@/lib/community';
 import {GraduationCap,House,NotebookPen,Target,BookOpen,Droplet,Menu,UserRound,ArrowRight,Bell,CalendarDays,Heart,MapPin,Phone,ListTodo,Newspaper,HandHeart} from 'lucide-react';
 import {reportToday,reportMetrics,type PersonalReport} from '@/lib/report-book';
 type Props={verified?:boolean;language?:HomeLanguage;preferenceKey?:string;name:string;photo?:string;reports:PersonalReport[];goals:{metric:string;target:number}[];onNavigate:(tab:string,section?:string)=>void;activeTab:string;onRequestBlood:()=>void;onMenu:()=>void;menuOpen:boolean;homeReset?:number;menuTriggerRef:RefObject<HTMLButtonElement|null>};
@@ -20,7 +21,6 @@ export default function WorkspaceHome(p:Props){
  useEffect(()=>{let active=true;if(p.activeTab!=='home')return;setFeedError('');Promise.all(['ANNOUNCEMENT','EVENT'].map(kind=>api<{items:CommunityItem[];can_manage:boolean}>('/community?kind='+kind))).then(data=>{if(active){setFeed(data.flatMap(d=>d.items));setCanManage(data[0].can_manage);}}).catch(()=>{if(active)setFeedError('Community updates could not be loaded.');});return()=>{active=false;};},[p.activeTab,refresh]);
  useEffect(()=>{if(document.documentElement.dataset.nature)homeSurface.current?.closest('.content')?.scrollTo?.({top:0});},[view]);
  useEffect(()=>{setView('');},[p.activeTab,p.homeReset]);
- const reading=dailyReadings[dailyIndex(today,dailyReadings.length)],dua=dailyDuas[dailyIndex(today,dailyDuas.length)];
  const preview=(kind:string)=>feed.find(item=>item.kind===kind);
  const services=[{label:'Islamic calendar',key:'calendar',Icon:CalendarDays},{label:'Daily Dua',key:'dua',Icon:Heart},{label:'Nearby mosques',key:'mosques',Icon:MapPin},{label:'Community services',key:'SERVICE',Icon:HandHeart},{label:'Emergency contacts',key:'emergency',Icon:Phone},{label:'My tasks',key:'tasks',Icon:ListTodo},{label:'News & updates',key:'NEWS',Icon:Newspaper}];
  const monthLabel=new Intl.DateTimeFormat(lang==='bn'?'bn-BD':'en-GB',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(month+'-01T12:00:00Z'));
@@ -30,9 +30,7 @@ export default function WorkspaceHome(p:Props){
  {view==='calendar'?<CalendarView preferenceKey={(p.preferenceKey||'oms')+'-calendar'} language={lang} onClose={()=>setView('')}/>:view==='SERVICE'?<ServicesHub language={lang} canManage={canManage} onClose={()=>setView('')} onBlood={()=>p.onNavigate('blood')} onOpen={setView}/>:view&&view!=='dua'?<CommunityPanel view={view} onClose={()=>setView('')} onChanged={()=>setRefresh(n=>n+1)}/>:<>
   <section className="home-welcome"><div className="home-avatar">{p.photo?<img src={p.photo} alt="" width={64} height={64}/>:<UserRound size={32}/>}</div><div><p>{t('Assalamu Alaikum')}</p><h2>{p.name||t('Welcome')}<VerifiedBadge verified={p.verified}/></h2><button type="button" className="home-profile-link" onClick={()=>p.onNavigate('profile')}>{t('My profile')} <ArrowRight size={13}/></button></div></section>
   <PrayerCard language={lang}/>
-  <div className="community-two"><a className="community-feature" href={reading.url} target="_blank" rel="noreferrer"><BookOpen size={27}/><h3>{t('Daily Quran & Hadith')}</h3><strong>{lang==='bn'?['সূরা আশ-শারহ · ৯৪:৫–৬','সূরা আল-বাকারা · ২:২৮৬','সূরা ত্বহা · ২০:১১৪'][dailyIndex(today,dailyReadings.length)]:reading.title}</strong><p lang="bn">{reading.note}</p><small>{t('Read Quran ↗')}</small><p>{t('Hadith reminder: intentions matter.')}</p></a><button type="button" className="community-feature community-dua" onClick={()=>setView(view==='dua'?'':'dua')}><Heart size={27}/><h3>{t('Today’s Dua')}</h3><strong lang="bn">{dua.title}</strong><p lang="ar" dir="rtl">{dua.arabic}</p><small>{t(dua.source)} · {t('View meaning')}</small></button></div>
-  <a className="community-hadith-source" href="https://sunnah.com/bukhari:1" target="_blank" rel="noreferrer">{t('Hadith source: Sahih al-Bukhari 1 ↗')}</a>
-  {view==='dua'&&<section className="home-card"><h3 lang="bn">{dua.title}</h3><p lang="ar" dir="rtl" className="dua-arabic">{dua.arabic}</p><p lang="bn">{dua.meaning}</p><a href={dua.url} target="_blank" rel="noreferrer">{t(dua.source)} ↗</a><button type="button" onClick={()=>setView('')}>{t('Close meaning')}</button></section>}
+  <DailyFaithCards resetKey={p.homeReset} language={lang} openDua={view==='dua'} onCloseDua={()=>setView('')}/>
   {feedError&&<p role="alert" className="alert">{t(feedError)}<button type="button" onClick={()=>setRefresh(n=>n+1)}>{t('Retry')}</button></p>}
   <div className="premium-quick-links" aria-label={t('Quick services')}>
    <button type="button" onClick={()=>setView('EVENT')}><CalendarDays size={26}/><span>{t('Events & activities')}</span></button>
