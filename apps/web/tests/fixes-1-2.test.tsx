@@ -49,7 +49,7 @@ it('opens the catalogue without a learning form, applies the official plan, and 
 it('allows immediate browsing when assignment lookup fails and labels curated suggestions honestly',async()=>{
  vi.mocked(api).mockRejectedValue(new Error('Unavailable'));render(<LibraryWorkspace {...props()}/>);
  expect((screen.getByLabelText('Syllabus') as HTMLSelectElement).value).toBe('supporter');expect(screen.getByText(/Optional app-curated suggestions/)).toBeTruthy();
- expect(screen.getAllByRole('link',{name:'Read on BJILibrary'}).length).toBeGreaterThan(0);
+ expect(screen.getAllByRole('link',{name:'Read on BJILibrary'}).length).toBeGreaterThan(0);expect(screen.queryByText(/Section includes reading alternatives/)).toBeNull();
  await act(async()=>{});expect(screen.queryByText('Unavailable')).toBeNull();
 });
 it('does not guess Rukon education and deduplicates catalogues without changing membership',()=>{

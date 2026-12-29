@@ -1,7 +1,9 @@
 import library from '@/data/library.json';
 type Entry=(typeof library.tracks)[number]['entries'][number];
 export type CatalogueTrack={id:string;name:string;url:string;curated?:boolean;entries:Entry[]};
-const unique=[...new Map(library.tracks.flatMap(t=>t.entries).map(e=>[e.url,e])).values()];
+const byUrl=new Map<string,Entry>();
+for(const entry of library.tracks.flatMap(t=>t.entries))if(!byUrl.has(entry.url))byUrl.set(entry.url,entry);
+const unique=[...byUrl.values()];
 const suggestions=(ids:string[])=>unique.filter(e=>ids.includes(e.url.split('/').pop()!));
 export const catalogueTracks:CatalogueTrack[]=[
  {id:'all',name:'All books',url:'https://bjilibrary.com',entries:unique},
