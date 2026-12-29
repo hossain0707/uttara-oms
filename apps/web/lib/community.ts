@@ -1,12 +1,20 @@
 export type CommunityItem={id:string;kind:'ANNOUNCEMENT'|'EVENT'|'NEWS'|'SERVICE'|'TASK';title:string;description?:string;category?:string;location?:string;link?:string;starts_at:string|null;expires_at:string|null;created_at:string;published:boolean;archived:boolean;completed:boolean;version:number};
-export const dailyReadings=[
- {title:'Surah Ash-Sharh · 94:5–6',note:'কষ্টের মধ্যেও আল্লাহর অনুগ্রহ ও স্বস্তির আশা রাখুন।',url:'https://quran.com/94/5-6'},
- {title:'Surah Al-Baqarah · 2:286',note:'নিজের সাধ্যের মধ্যে দায়িত্ব পালন করুন এবং আল্লাহর সাহায্য চান।',url:'https://quran.com/2/286'},
- {title:'Surah Taha · 20:114',note:'উপকারী জ্ঞান বৃদ্ধির জন্য আল্লাহর কাছে প্রার্থনা করুন।',url:'https://quran.com/20/114'}
+// Short, referenced passages with app-authored concise meanings. Excerpts are labelled.
+export type DailyPassage={title:string;titleEn:string;arabic:string;meaning:string;meaningEn:string;pronunciation:string;source:string;sourceBn:string;url:string;excerpt?:boolean;previewArabic?:string;previewMeaning?:string;previewMeaningEn?:string};
+export const dailyReadings:DailyPassage[]=[
+ {title:'স্বস্তির আশা',titleEn:'Hope and relief',arabic:'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا',meaning:'নিশ্চয়ই কষ্টের সঙ্গে স্বস্তি আছে।',meaningEn:'Surely, hardship comes with relief.',pronunciation:'ফা ইন্না মা‘আল উসরি ইউসরা।',source:'Surah Ash-Sharh · 94:5',sourceBn:'সূরা আশ-শারহ · ৯৪:৫',url:'https://quran.com/94/5'},
+ {title:'সাধ্যের মধ্যে দায়িত্ব',titleEn:'Within your capacity',arabic:'لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا',meaning:'আল্লাহ কাউকে তার সাধ্যের বাইরে দায়িত্ব দেন না।',meaningEn:'Allah does not place a burden beyond a person’s capacity.',pronunciation:'লা ইউকাল্লিফুল্লাহু নাফসান ইল্লা উস‘আহা।',source:'Surah Al-Baqarah · 2:286',sourceBn:'সূরা আল-বাকারা · ২:২৮৬',url:'https://quran.com/2/286',excerpt:true},
+ {title:'জ্ঞান বৃদ্ধির প্রার্থনা',titleEn:'Seeking knowledge',arabic:'وَقُلْ رَبِّ زِدْنِي عِلْمًا',meaning:'বলুন, হে আমার রব! আমার জ্ঞান বাড়িয়ে দিন।',meaningEn:'Say: My Lord, increase my knowledge.',pronunciation:'ওয়া কুর রব্বি যিদনি ইলমা।',source:'Surah Taha · 20:114',sourceBn:'সূরা ত্বহা · ২০:১১৪',url:'https://quran.com/20/114',excerpt:true}
 ];
-export const dailyDuas=[
- {title:'জ্ঞান বৃদ্ধির দোয়া',arabic:'رَبِّ زِدْنِي عِلْمًا',meaning:'হে আমার রব, আমার জ্ঞান বাড়িয়ে দিন।',source:'Quran 20:114',url:'https://quran.com/20/114'},
- {title:'দুনিয়া ও আখিরাতের কল্যাণ',arabic:'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',meaning:'হে আমাদের রব, দুনিয়া ও আখিরাতে কল্যাণ দিন এবং আগুনের শাস্তি থেকে রক্ষা করুন।',source:'Quran 2:201',url:'https://quran.com/2/201'}
+export const dailyHadiths:DailyPassage[]=[
+ {title:'নিয়তের গুরুত্ব',titleEn:'Intentions',arabic:'إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ',meaning:'কাজের মূল্য নিয়তের ওপর নির্ভর করে।',meaningEn:'Actions are judged by intentions.',pronunciation:'ইন্নামাল আ‘মালু বিন নিয়্যাত।',source:'Sahih al-Bukhari · 1',sourceBn:'সহিহ বুখারি · ১',url:'https://sunnah.com/bukhari:1',excerpt:true},
+ {title:'দয়া ও সহমর্মিতা',titleEn:'Mercy',arabic:'مَنْ لَا يَرْحَمُ لَا يُرْحَمُ',meaning:'যে দয়া করে না, সেও দয়া পায় না।',meaningEn:'One who shows no mercy is shown no mercy.',pronunciation:'মান লা ইয়ারহামু লা ইউরহাম।',source:'Sahih al-Bukhari · 6013',sourceBn:'সহিহ বুখারি · ৬০১৩',url:'https://sunnah.com/bukhari:6013'},
+ {title:'ভালো কাজ',titleEn:'Good deeds',arabic:'كُلُّ مَعْرُوفٍ صَدَقَةٌ',meaning:'প্রতিটি ভালো কাজ সদকা।',meaningEn:'Every good deed is charity.',pronunciation:'কুল্লু মা‘রূফিন সদাকাহ।',source:'Sahih al-Bukhari · 6021',sourceBn:'সহিহ বুখারি · ৬০২১',url:'https://sunnah.com/bukhari:6021'}
+];
+export const dailyDuas:DailyPassage[]=[
+ {title:'ক্ষমা ও রহমতের দোয়া',titleEn:'Forgiveness and mercy',arabic:'رَبِّ اغْفِرْ وَارْحَمْ وَأَنْتَ خَيْرُ الرَّاحِمِينَ',meaning:'হে আমার রব! ক্ষমা করুন ও দয়া করুন। আপনিই সর্বশ্রেষ্ঠ দয়ালু।',meaningEn:'My Lord, forgive and have mercy. You are the best of those who show mercy.',pronunciation:'রব্বিগফির ওয়ারহাম ওয়া আনতা খাইরুর রাহিমীন।',source:'Quran 23:118',sourceBn:'সূরা আল-মুমিনুন · ২৩:১১৮',url:'https://quran.com/23/118',excerpt:true},
+ {title:'জ্ঞান বৃদ্ধির দোয়া',titleEn:'Increasing knowledge',arabic:'رَبِّ زِدْنِي عِلْمًا',meaning:'হে আমার রব, আমার জ্ঞান বাড়িয়ে দিন।',meaningEn:'My Lord, increase my knowledge.',pronunciation:'রব্বি যিদনি ইলমা।',source:'Quran 20:114',sourceBn:'সূরা ত্বহা · ২০:১১৪',url:'https://quran.com/20/114',excerpt:true},
+ {previewArabic:'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً',previewMeaning:'হে আমাদের রব, দুনিয়াতে কল্যাণ দিন।',previewMeaningEn:'Our Lord, grant us good in this life.',title:'দুনিয়া ও আখিরাতের কল্যাণ',titleEn:'Good in this life and the next',arabic:'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',meaning:'হে আমাদের রব, দুনিয়া ও আখিরাতে কল্যাণ দিন এবং আগুনের শাস্তি থেকে রক্ষা করুন।',meaningEn:'Our Lord, grant us good in this life and the next, and protect us from the punishment of the Fire.',pronunciation:'রব্বানা আতিনা ফিদ দুনিয়া হাসানাতাঁও ওয়া ফিল আখিরাতি হাসানাতাঁও ওয়া কিনা আযাবান নার।',source:'Quran 2:201',sourceBn:'সূরা আল-বাকারা · ২:২০১',url:'https://quran.com/2/201',excerpt:true}
 ];
 export function dailyIndex(day:string,length:number){return Math.floor(Date.parse(day+'T12:00:00Z')/86400000)%length;}
 export const EMERGENCY_SOURCE='https://www.gov.uk/foreign-travel-advice/bangladesh/getting-help';

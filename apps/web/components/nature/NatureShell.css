@@ -187,8 +187,7 @@ html[data-nature] .nature-settings-toggle{color:var(--lake-gold)}
 /* This shortcut already appears in the four-service row. */
 html[data-nature] .personal-workspace .community-services button[data-service=SERVICE]{display:none}
 
-/* Compact previews open the existing full reading and dua content. */
-html[data-nature] .personal-workspace .community-home .community-feature :is(p,small){display:none}
+/* Referenced reading previews remain visible in the compact homepage cards. */
 
 /* Floating controls remain solid; focus stays visible without a glowing halo. */
 html[data-nature] .personal-workspace :is(input,select,textarea):focus{box-shadow:none!important;outline:2px solid #e4cb79;outline-offset:2px}
