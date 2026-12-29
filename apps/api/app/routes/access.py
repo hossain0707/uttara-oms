@@ -1,4 +1,5 @@
 """Role access changes: two distinct Thana Admin users must approve sensitive grants."""
+from ..verification_state import state as verification_state, retain_legacy_verification
 from datetime import datetime, timezone
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
@@ -80,7 +81,7 @@ def users(actor: Actor = Depends(current_actor), db: Session = Depends(get_db)):
     owner_uuid = policy.owner_id(db)
     return {"items": [
         {"id": str(u.id), "auth_sub": u.auth_sub, "email": u.email,
-         "active": u.active, "is_master_admin": str(u.id) == owner_uuid,
+         **verification_state(db, u.id), "active": u.active, "is_master_admin": str(u.id) == owner_uuid,
          "roles": [{"role": r.role, "scope_node_id": str(r.scope_node_id) if r.scope_node_id else None}
                    for r in all_grants if r.user_id == u.id]}
         for u in all_users
@@ -138,6 +139,8 @@ def request_access(data: GrantRequest, actor: Actor = Depends(current_actor),
 def apply_access_decision(db, actor, row, approve):
     if approve:
         user = db.query(AppUser).filter(AppUser.auth_sub == row.auth_sub).with_for_update().one_or_none()
+        if user is not None:
+            retain_legacy_verification(db, actor, user.id)
         if row.operation == "GRANT":
             if row.role in {"WARD_ADMIN", "UNIT_EDITOR"}:
                 scope = db.get(OrgNode, row.scope_node_id)
@@ -145,10 +148,9 @@ def apply_access_decision(db, actor, row, approve):
                     raise HTTPException(409, "Requested scope is no longer active")
             if user is not None and deleted(db, user.id):
                 raise HTTPException(409, "Deleted OMS accounts cannot receive permissions")
-            if user is None:
-                user = AppUser(auth_sub=row.auth_sub, email=row.email, active=True)
-                db.add(user); db.flush()
-            elif not user.active:
+            if user is None or not verification_state(db, user.id)['verified']:
+                raise HTTPException(409, "User must sign up and receive account verification before permissions are granted")
+            if not user.active:
                 raise HTTPException(409, "Master Admin must reactivate this suspended account first")
             existing = db.query(RoleGrant).filter(
                 RoleGrant.user_id == user.id, RoleGrant.role == row.role,

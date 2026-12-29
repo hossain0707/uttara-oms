@@ -418,3 +418,4 @@ input[type=checkbox]{accent-color:#227e61;width:18px;height:18px;flex-shrink:0}
 
 /* Phone headers scroll with the form instead of covering focused controls. */
 @media(max-width:900px){.workspace-mobile-toolbar{position:relative;top:auto}.suggestion-field input{font-size:16px}}
+.blood-filters>.address-fields{grid-column:1/-1;min-width:0;width:100%}

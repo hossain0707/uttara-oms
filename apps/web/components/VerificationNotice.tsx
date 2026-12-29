@@ -1,0 +1,6 @@
+'use client';
+import {useEffect,useState} from 'react';
+import {api} from '@/lib/api';
+export type Verification={verified:boolean;verification_status:string;notices:{id:string;message:string}[]};
+export function useVerification(){const [value,setValue]=useState<Verification|null>(null);useEffect(()=>{let alive=true;const load=()=>{if(document.visibilityState==='hidden')return;void api<Verification>('/verification/me').then(v=>{if(alive&&typeof v?.verified==="boolean"&&Array.isArray(v.notices))setValue(v);}).catch(()=>{});};load();const timer=setInterval(load,60000);document.addEventListener('visibilitychange',load);return()=>{alive=false;clearInterval(timer);document.removeEventListener('visibilitychange',load);};},[]);return {value,setValue};}
+export default function VerificationNotice({value,onRead}:{value:Verification|null;onRead:(id:string)=>void}){return <>{value&&!value.verified&&<aside className="panel" role="status"><strong>{value.verification_status==='REJECTED'?'Account verification declined':'Waiting for Admin Approval'}</strong><p>You can use your personal workspace. Organizational access needs separate administrator approval.</p></aside>}{value?.notices?.map(n=><aside className="panel" key={n.id}><p>{n.message}</p><button type="button" onClick={()=>onRead(n.id)}>Dismiss notification</button></aside>)}</>;}

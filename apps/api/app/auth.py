@@ -9,6 +9,7 @@ from .config import settings
 from .database import get_db
 from .models import AppUser, RoleGrant
 from . import security_policy as policy
+from .verification_state import state as verification_state
 
 bearer = HTTPBearer(auto_error=True)
 
@@ -20,6 +21,7 @@ class Actor:
     grants: list[tuple[str, UUID | None]]
     mfa: bool
     is_master_admin: bool = False
+    verification_status: str = "VERIFIED"
 
 
 @lru_cache(maxsize=4)
@@ -56,11 +58,14 @@ def account_actor(
     if user is None:
         raise HTTPException(403, "Account has not been approved for OMS")
     grants = db.query(RoleGrant).filter(RoleGrant.user_id == user.id).all()
+    verification = verification_state(db, user.id)
+    if not verification["verified"]:
+        grants = []
     mfa = claims.get("aal") == "aal2"
     master = policy.is_owner(db, user.id) and any(g.role == "THANA_ADMIN" and g.scope_node_id is None for g in grants)
     if (settings().require_admin_mfa or master) and not mfa and bool(grants) and (master or not policy.mfa_exempt(db, user.id)):
         raise HTTPException(403, "Administrator MFA required")
-    return Actor(user.id, user.email, [(g.role, g.scope_node_id) for g in grants], mfa, master)
+    return Actor(user.id, user.email, [(g.role, g.scope_node_id) for g in grants], mfa, master, verification["verification_status"])
 
 
 def current_actor(

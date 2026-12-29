@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useRef,useState,type RefObject} from 'react';
+import VerifiedBadge from './VerifiedBadge';
 import CalendarView from './calendar/CalendarView';
 import ServicesHub from './community/ServicesHub';
 import {homeText,homeNumber,type HomeLanguage} from '@/lib/home-language';
@@ -9,7 +10,7 @@ import {api} from '@/lib/api';
 import {dailyReadings,dailyDuas,dailyIndex,type CommunityItem} from '@/lib/community';
 import {GraduationCap,House,NotebookPen,Target,BookOpen,Droplet,Menu,UserRound,ArrowRight,Bell,CalendarDays,Heart,MapPin,Phone,ListTodo,Newspaper,HandHeart} from 'lucide-react';
 import {reportToday,reportMetrics,type PersonalReport} from '@/lib/report-book';
-type Props={language?:HomeLanguage;preferenceKey?:string;name:string;photo?:string;reports:PersonalReport[];goals:{metric:string;target:number}[];onNavigate:(tab:string,section?:string)=>void;activeTab:string;onRequestBlood:()=>void;onMenu:()=>void;menuOpen:boolean;homeReset?:number;menuTriggerRef:RefObject<HTMLButtonElement|null>};
+type Props={verified?:boolean;language?:HomeLanguage;preferenceKey?:string;name:string;photo?:string;reports:PersonalReport[];goals:{metric:string;target:number}[];onNavigate:(tab:string,section?:string)=>void;activeTab:string;onRequestBlood:()=>void;onMenu:()=>void;menuOpen:boolean;homeReset?:number;menuTriggerRef:RefObject<HTMLButtonElement|null>};
 export default function WorkspaceHome(p:Props){
  const homeSurface=useRef<HTMLDivElement>(null);
  useEffect(()=>{if(document.documentElement.dataset.nature)homeSurface.current?.closest('.content')?.scrollTo?.({top:0});},[p.activeTab,p.homeReset]);
@@ -27,7 +28,7 @@ export default function WorkspaceHome(p:Props){
  return <>
  {p.activeTab==='home'&&<div ref={homeSurface} className="workspace-home community-home">
  {view==='calendar'?<CalendarView preferenceKey={(p.preferenceKey||'oms')+'-calendar'} language={lang} onClose={()=>setView('')}/>:view==='SERVICE'?<ServicesHub language={lang} canManage={canManage} onClose={()=>setView('')} onBlood={()=>p.onNavigate('blood')} onOpen={setView}/>:view&&view!=='dua'?<CommunityPanel view={view} onClose={()=>setView('')} onChanged={()=>setRefresh(n=>n+1)}/>:<>
-  <section className="home-welcome"><div className="home-avatar">{p.photo?<img src={p.photo} alt="" width={64} height={64}/>:<UserRound size={32}/>}</div><div><p>{t('Assalamu Alaikum')}</p><h2>{p.name||t('Welcome')}</h2><button type="button" className="home-profile-link" onClick={()=>p.onNavigate('profile')}>{t('My profile')} <ArrowRight size={13}/></button></div></section>
+  <section className="home-welcome"><div className="home-avatar">{p.photo?<img src={p.photo} alt="" width={64} height={64}/>:<UserRound size={32}/>}</div><div><p>{t('Assalamu Alaikum')}</p><h2>{p.name||t('Welcome')}<VerifiedBadge verified={p.verified}/></h2><button type="button" className="home-profile-link" onClick={()=>p.onNavigate('profile')}>{t('My profile')} <ArrowRight size={13}/></button></div></section>
   <PrayerCard language={lang}/>
   <div className="community-two"><a className="community-feature" href={reading.url} target="_blank" rel="noreferrer"><BookOpen size={27}/><h3>{t('Daily Quran & Hadith')}</h3><strong>{lang==='bn'?['সূরা আশ-শারহ · ৯৪:৫–৬','সূরা আল-বাকারা · ২:২৮৬','সূরা ত্বহা · ২০:১১৪'][dailyIndex(today,dailyReadings.length)]:reading.title}</strong><p lang="bn">{reading.note}</p><small>{t('Read Quran ↗')}</small><p>{t('Hadith reminder: intentions matter.')}</p></a><button type="button" className="community-feature community-dua" onClick={()=>setView(view==='dua'?'':'dua')}><Heart size={27}/><h3>{t('Today’s Dua')}</h3><strong lang="bn">{dua.title}</strong><p lang="ar" dir="rtl">{dua.arabic}</p><small>{t(dua.source)} · {t('View meaning')}</small></button></div>
   <a className="community-hadith-source" href="https://sunnah.com/bukhari:1" target="_blank" rel="noreferrer">{t('Hadith source: Sahih al-Bukhari 1 ↗')}</a>

@@ -8,6 +8,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { authClient } from "@/lib/supabase";
+import AccountVerification from "@/components/AccountVerification";
 import MasterConsole from "@/components/MasterConsole";
 import MasterSecurity from "@/components/MasterSecurity";
 import PersonalAssignments from "@/components/PersonalAssignments";
@@ -155,6 +156,7 @@ export default function AccessPage() {
       title="Access control"
       subtitle="Approve responsible-person applications and manage account permissions."
     >
+      <AccountVerification/>
       <button type="button" className="secondary-btn" disabled={busy||loading} onClick={()=>void load().catch(err=>setMessage(err instanceof Error?err.message:String(err)))}>Refresh permissions</button>
       {loading && <p role="status">Loading permissions…</p>}
       {message && (
