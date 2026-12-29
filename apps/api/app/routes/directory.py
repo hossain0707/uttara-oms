@@ -1,3 +1,4 @@
+from ..verification_state import state as verification_state
 """Authorized directory projection; never returns private profile documents/reports."""
 import unicodedata
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -69,7 +70,7 @@ def directory(q: str = Query(default="", max_length=120), category: str | None =
             continue
         # Explicit allowlist. No phone, email, addresses, IDs, books or private dates.
         profiles.append({"source": "PROFILE", "id": "profile:" + str(profile.user_id), "member_number": "",
-                         "full_name": full_name, "father_name": None, "phone": None, "address": None,
+                         "verified": verification_state(db, account.id)["verified"] and account.active, "full_name": full_name, "father_name": None, "phone": None, "address": None,
                          "occupation": details.get("occupation", ""), "position": details.get("position", ""),
                          "category": details.get("category", ""), "status": state, "org_node_id": "",
                          "joined_on": None, "version": 0, "self_reported": True,
@@ -83,7 +84,7 @@ def directory(q: str = Query(default="", max_length=120), category: str | None =
         if not matches(terms, member.full_name, member.member_number, details.get("full_name")) and not (phone and member.phone_digest == phone):
             continue
         photo = details.get("photo", "") if details.get("directory_sharing") or (profile and profile.user_id == actor.id) else ""
-        item = {**view(member, photo), "source": "MEMBER", "self_reported": False}
+        item = {**view(member, photo), "source": "MEMBER", "self_reported": False, "verified": bool(profile and db.get(AppUser, profile.user_id).active and verification_state(db, profile.user_id)["verified"])}
         if global_access:
             item.update({"email": db.get(AppUser, profile.user_id).email if profile else "",
                          "current_address": details.get("current_address", decrypt(member.address_encrypted)),

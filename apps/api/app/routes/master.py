@@ -1,4 +1,5 @@
 """Owner-controlled policy requests, independent approvals and immediate revocation."""
+from ..verification_state import state as verification_state, retain_legacy_verification
 from datetime import datetime, timezone
 from uuid import UUID
 from typing import Literal
@@ -252,7 +253,7 @@ def accounts(q: str = Query(default="", max_length=120), state: Literal["all", "
     items = []
     for user in page:
         assigned = [g for g in grants if g.user_id == user.id]
-        items.append({"id": str(user.id), "email": user.email, "full_name": names.get(user.id, ""), "active": user.active,
+        items.append({"id": str(user.id), "email": user.email, **verification_state(db, user.id), "full_name": names.get(user.id, ""), "active": user.active,
                       "deleted": str(user.id) in removed, "is_owner": str(user.id) == owner_uuid,
                       "roles_version": roles_version(assigned),
                       "roles": [{"id": str(g.id), "role": g.role, "scope_node_id": str(g.scope_node_id) if g.scope_node_id else None,
@@ -278,6 +279,7 @@ def direct_role(user_id: UUID, body: RoleAction, actor: Actor = Depends(current_
     require_owner(db, actor)
     lock_organization(db)
     user = lock_account(db, user_id)
+    retain_legacy_verification(db, actor, user.id)
     if deleted(db, user.id):
         raise HTTPException(409, "Deleted OMS accounts cannot receive permissions")
     grants = db.query(RoleGrant).filter(RoleGrant.user_id == user.id).all()
@@ -286,6 +288,8 @@ def direct_role(user_id: UUID, body: RoleAction, actor: Actor = Depends(current_
     if body.role in {"THANA_ADMIN", "THANA_VIEWER"} and body.scope_node_id:
         raise HTTPException(422, "Thana roles must not have a scope")
     if body.operation in {"GRANT", "REPLACE"}:
+        if not verification_state(db, user.id)["verified"]:
+            raise HTTPException(409, "Verify this account before granting organizational permissions")
         if not user.active:
             raise HTTPException(409, "Reactivate this suspended account first")
         if body.role in {"WARD_ADMIN", "UNIT_EDITOR"} and not active_scope(db, db.get(OrgNode, body.scope_node_id) if body.scope_node_id else None, body.role):

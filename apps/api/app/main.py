@@ -24,6 +24,8 @@ app.add_middleware(CORSMiddleware, allow_origins=settings().allowed_origins,
                    allow_headers=["Authorization", "Content-Type"],
                    expose_headers=["Content-Disposition"])
 
+from .routes import verification
+app.include_router(verification.router, prefix="/api/v1")
 app.include_router(community.router, prefix="/api/v1")
 app.include_router(blood.router, prefix="/api/v1")
 app.include_router(confirmation.router, prefix="/api/v1")
@@ -56,7 +58,7 @@ def ready(db: Session = Depends(get_db)):
 
 @app.get("/api/v1/me")
 def me(actor: Actor = Depends(account_actor)):
-    return {"id": str(actor.id), "email": actor.email, "is_master_admin": actor.is_master_admin, "roles": [
+    return {"verification_status": actor.verification_status, "verified": actor.verification_status == "VERIFIED", "id": str(actor.id), "email": actor.email, "is_master_admin": actor.is_master_admin, "roles": [
         {"role": role, "scope_node_id": str(scope) if scope else None}
         for role, scope in actor.grants], "mfa": actor.mfa}
 
@@ -85,8 +87,15 @@ def register_account(credentials: HTTPAuthorizationCredentials = Depends(bearer)
                 db.add(user)
                 db.flush()
                 db.add(AuditLog(actor_id=user.id, action="ACCOUNT_REGISTERED",
-                                target_id=str(user.id), detail="Verified basic account; no organizational role"))
+                                target_id=str(user.id), detail="Email-authenticated basic account; no organizational role"))
+                db.add(AuditLog(actor_id=user.id, action="ACCOUNT_VERIFICATION_PENDING", target_id=str(user.id), detail="Waiting for administrator approval"))
                 db.flush()
+                from .models import RoleGrant
+                from .verification_state import state as account_verification
+                recipients = db.query(AppUser).join(RoleGrant, RoleGrant.user_id == AppUser.id).filter(AppUser.active.is_(True), RoleGrant.role == "THANA_ADMIN", RoleGrant.scope_node_id.is_(None)).all()
+                for recipient in recipients:
+                    if account_verification(db, recipient.id)['verified']:
+                        verification.notice(db, recipient.id, user.id, "A new account is waiting for review in Access control → Account verification.")
             db.commit()
         except IntegrityError:
             db.rollback()

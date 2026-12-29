@@ -35,11 +35,11 @@ it('keeps suggestion menus in an open modal top layer',()=>{
 });
 const state={version:1,category:'RUKON',category_source:'official',settings:{},stage:'EXISTING',plan:'annual-a',missing:[],local_approved:false,managed:false,progress:{},year:2026,higher_study:false,note:''};
 const props=()=>({books:[],category:'SUPPORTER',canAdd:true,onAdd:vi.fn(),onManage:vi.fn(),onSaved:vi.fn()});
-it('opens the catalogue without a learning form, applies the official plan, and retains filters on return',async()=>{
+it('opens the catalogue without a learning form, defaults to all books regardless of the official plan, and retains filters on return',async()=>{
  vi.mocked(api).mockImplementation(async path=>path.endsWith('/catalog')?{tracks:[],version:'test'}:state);
  render(<LibraryWorkspace {...props()}/>);
  expect(screen.getByLabelText('Find a book')).toBeTruthy();expect(screen.queryByLabelText('Education level')).toBeNull();
- await waitFor(()=>expect((screen.getByLabelText('Syllabus') as HTMLSelectElement).value).toBe('annual-a'));
+ await waitFor(()=>expect((screen.getByLabelText('Syllabus') as HTMLSelectElement).value).toBe('all'));
  fireEvent.change(screen.getByLabelText('Syllabus'),{target:{value:'worker'}});fireEvent.change(screen.getByLabelText('Find a book'),{target:{value:'namaz'}});
  fireEvent.click(screen.getByRole('button',{name:/My syllabus & progress/}));expect(screen.queryByRole('textbox',{name:'Find a book'})).toBeNull();
  await screen.findByRole('button',{name:'Learning details'});fireEvent.click(screen.getByRole('button',{name:'Back to library'}));
@@ -48,8 +48,8 @@ it('opens the catalogue without a learning form, applies the official plan, and 
 });
 it('allows immediate browsing when assignment lookup fails and labels curated suggestions honestly',async()=>{
  vi.mocked(api).mockRejectedValue(new Error('Unavailable'));render(<LibraryWorkspace {...props()}/>);
- expect((screen.getByLabelText('Syllabus') as HTMLSelectElement).value).toBe('supporter');expect(screen.getByText(/Optional app-curated suggestions/)).toBeTruthy();
- expect(screen.getAllByRole('link',{name:'Read on BJILibrary'}).length).toBeGreaterThan(0);expect(screen.queryByText(/Section includes reading alternatives/)).toBeNull();
+ expect((screen.getByLabelText('Syllabus') as HTMLSelectElement).value).toBe('all');expect(screen.queryByText(/Optional app-curated suggestions/)).toBeNull();
+ expect(screen.getAllByRole('link',{name:'Read on BJILibrary'}).length).toBeGreaterThan(0);
  await act(async()=>{});expect(screen.queryByText('Unavailable')).toBeNull();
 });
 it('does not guess Rukon education and deduplicates catalogues without changing membership',()=>{

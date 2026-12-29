@@ -72,3 +72,9 @@ it('retains newer typing while an older save is in flight, then saves the latest
  await waitFor(()=>expect(writes()).toHaveLength(2),{timeout:2000});
  expect(JSON.parse(String(writes()[1][1]?.body))).toMatchObject({expected_version:1,entry:{notes:'Newer typing remains'}});
 });
+it('opens on Bangladesh today and horizontally centers that selected date',async()=>{
+ fixture();const scroll=vi.fn();Object.defineProperty(HTMLElement.prototype,'scrollTo',{value:scroll,configurable:true});
+ await open();const day=reportToday(),selected=screen.getByRole('button',{name:`Select ${day}`});
+ expect(selected.getAttribute('aria-current')).toBe('date');expect(selected.getAttribute('aria-pressed')).toBe('true');
+ await waitFor(()=>expect(scroll.mock.calls.some(([options])=>typeof options==='object'&&'left' in options)).toBe(true));
+});

@@ -9,7 +9,7 @@ from sqlalchemy.pool import StaticPool
 from app.auth import Actor, account_actor, current_actor
 from app.database import Base, get_db
 from app.main import app
-from app.models import AppUser, OrgNode, RoleGrant
+from app.models import AppUser, OrgNode, RoleGrant, AuditLog
 
 
 @pytest.fixture
@@ -50,6 +50,9 @@ def context():
     with Local() as db:
         for a in who.values():
             db.add(AppUser(id=a.id, auth_sub=str(a.id), email=a.email, active=True))
+        db.flush()
+        for a in who.values():
+            db.add(AuditLog(actor_id=a.id, action="ACCOUNT_VERIFICATION_APPROVED", target_id=str(a.id), detail="Synthetic existing staff"))
         db.commit()
     holder = {"actor": who["editor"], "session_factory": Local}
 
@@ -147,6 +150,9 @@ def test_access_grant_requires_second_admin(context):
     from app.auth import Actor
     import uuid
     target = uuid.uuid4()
+    with holder["session_factory"]() as db:
+        db.add(AppUser(id=target, auth_sub=str(target), email="synthetic-user@example.invalid", active=True)); db.flush()
+        db.add(AuditLog(actor_id=who["admin"].id, action="ACCOUNT_VERIFICATION_APPROVED", target_id=str(target), detail="Synthetic verified registration")); db.commit()
     holder["actor"] = who["admin"]
     response = client.post("/api/v1/access/requests", json={
         "auth_sub": str(target), "email": "synthetic-user@example.invalid",
@@ -438,6 +444,7 @@ def test_basic_account_flow_preserves_administrator_mfa(context, monkeypatch):
     assert client.post("/api/v1/account/register", headers=headers).status_code == 200
     with holder["session_factory"]() as db:
         user = db.query(AppUser).filter(AppUser.auth_sub == claims["sub"]).one()
+        db.add(AuditLog(actor_id=user.id, action="ACCOUNT_VERIFICATION_APPROVED", target_id=str(user.id), detail="Synthetic approval"))
         db.add(RoleGrant(user_id=user.id,role="THANA_ADMIN",scope_node_id=None)); db.commit()
     assert client.get("/api/v1/me", headers=headers).json()["detail"] == "Administrator MFA required"
     assert client.get("/api/v1/access/users", headers=headers).status_code == 403

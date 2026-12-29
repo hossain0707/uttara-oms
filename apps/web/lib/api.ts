@@ -1,7 +1,7 @@
 import { authClient } from "./supabase";
 
 export type Role = { role: string; scope_node_id: string | null };
-export type Identity = { id: string; email: string; roles: Role[]; mfa: boolean; is_master_admin?: boolean };
+export type Identity = { verified?:boolean; verification_status?:string; id: string; email: string; roles: Role[]; mfa: boolean; is_master_admin?: boolean };
 export type OrgNode = { id: string; parent_id: string | null; kind: "THANA" | "WARD" | "UNIT"; name: string; code: string; active: boolean };
 export type Category = "RUKON" | "WORKER" | "ASSOCIATE" | "SUPPORTER";
 export type Member = {
@@ -11,7 +11,7 @@ export type Member = {
   position: string | null; category: Category; status: string; org_node_id: string;
   joined_on: string | null; version: number;
 };
-export type DirectoryEntry = (Member & {source:"MEMBER";self_reported:false;email?:string;current_address?:string;permanent_address?:string;nid_number?:string;identity_type?:string;profile_photo?:string}) | (Omit<Member,"category"> & {source:"PROFILE";self_reported:true;category:Category|"";email?:string;current_address?:string;permanent_address?:string;nid_number?:string;identity_type?:string;profile_photo?:string});
+export type DirectoryEntry = (Member & {verified?:boolean;source:"MEMBER";self_reported:false;email?:string;current_address?:string;permanent_address?:string;nid_number?:string;identity_type?:string;profile_photo?:string}) | (Omit<Member,"category"> & {verified?:boolean;source:"PROFILE";self_reported:true;category:Category|"";email?:string;current_address?:string;permanent_address?:string;nid_number?:string;identity_type?:string;profile_photo?:string});
 export type Approval = {
   id: string; member_id: string; kind: string; proposed_value: string; status: string;
   requested_by: string; requested_at: string; reviewed_at: string | null; review_note: string | null;

@@ -4,6 +4,8 @@ import { X, UserRound, NotebookPen, BarChart3, BookOpen, ShieldCheck, ChevronDow
 import SearchSelect from './SearchSelect';
 import AddressFields from './AddressFields';
 import catalogs from '@/data/catalogs.json';
+import VerifiedBadge from './VerifiedBadge';
+import VerificationNotice,{useVerification} from './VerificationNotice';
 import ProfileCard from './ProfileCard';
 import BrandLogo from './BrandLogo';
 import {authClient} from '@/lib/supabase';
@@ -304,8 +306,10 @@ export default function PersonalWorkspace() {
       />
     </div>
   );
+  const verification=useVerification();
   return (
     <section className="personal-workspace">
+      <VerificationNotice value={verification.value} onRead={id=>{void api(`/verification/notices/${id}/read`,{method:"POST"}).then(()=>verification.setValue(v=>v?{...v,notices:v.notices.filter(n=>n.id!==id)}:v)).catch(()=>setNotice("Could not dismiss notification. Please retry."));}}/>
       <h1 className="workspace-desktop-intro">My workspace</h1>
       <p className="workspace-desktop-intro">
         Your private profile, reports and targets. Organizational records
@@ -332,7 +336,7 @@ export default function PersonalWorkspace() {
           <button type="button" aria-current={tab==="library"?"page":undefined} onClick={()=>navigateMobile("library")}><BookOpen size={20}/><span>Library &amp; syllabus</span></button>
           <button type="button" aria-current={tab==="access"?"page":undefined} onClick={()=>navigateMobile("access")}><ShieldCheck size={20}/><span>Request permissions</span></button>
           <div className="workspace-community"><span className="workspace-nav-caption">Community services</span><button type="button" className="workspace-blood-link" aria-current={tab==="blood"?"page":undefined} onClick={()=>navigateMobile("blood")}><Droplet size={20}/><span>Blood Bank</span></button></div>
-        </nav><div className="workspace-drawer-account"><div className="workspace-account-identity"><div className="workspace-account-avatar">{profile?.details.photo?<img src={profile.details.photo} alt="" width={44} height={44}/>:<UserRound size={24}/>}</div><div><strong>{profile?.details.full_name||"My account"}</strong><span>{accountEmail}</span></div></div><button type="button" className="secondary-btn" onClick={()=>void drawerSignOut()}><LogOut size={18}/>Sign out</button></div>
+        </nav><div className="workspace-drawer-account"><div className="workspace-account-identity"><div className="workspace-account-avatar">{profile?.details.photo?<img src={profile.details.photo} alt="" width={44} height={44}/>:<UserRound size={24}/>}</div><div><strong>{profile?.details.full_name||"My account"}<VerifiedBadge verified={verification.value?.verified}/></strong><span>{accountEmail}</span></div></div><button type="button" className="secondary-btn" onClick={()=>void drawerSignOut()}><LogOut size={18}/>Sign out</button></div>
       </dialog>
       <div className="mobile-workspace-layout"><div className="workspace-selected-content">
       <div className="personal-tabs" role="tablist" aria-label="My workspace">
@@ -355,7 +359,7 @@ export default function PersonalWorkspace() {
           </button>
         ))}
       </div>
-      {profile&&<WorkspaceHome language={homeLanguage} preferenceKey={homePreference} homeReset={homeReset} onMenu={openMenu} menuOpen={menuOpen} menuTriggerRef={menuTriggerRef} activeTab={tab} name={profile.details.full_name||""} photo={profile.details.photo} reports={reports} goals={profile.goals} onNavigate={navigateMobile} onRequestBlood={()=>{navigateMobile("blood");setBloodRequest(true);setBloodRequestAction(n=>n+1);}}/>}
+      {profile&&<WorkspaceHome language={homeLanguage} preferenceKey={homePreference} homeReset={homeReset} verified={verification.value?.verified} onMenu={openMenu} menuOpen={menuOpen} menuTriggerRef={menuTriggerRef} activeTab={tab} name={profile.details.full_name||""} photo={profile.details.photo} reports={reports} goals={profile.goals} onNavigate={navigateMobile} onRequestBlood={()=>{navigateMobile("blood");setBloodRequest(true);setBloodRequestAction(n=>n+1);}}/>}
       {tab === "blood" && <BloodBank requestAction={bloodRequest?bloodRequestAction:0} initialView={bloodRequest?"create":"home"} onProfile={()=>{setTab("profile");setEditingProfile(true);}}/>}
       {tab === "library" && <LibraryWorkspace resetKey={libraryReset} category={details.category} books={details.books} canAdd={!!profile?.details.consent && !busy} onAdd={book=>setDetails(d=>({...d,books:[...d.books,book]}))} onManage={()=>setTab("targets")} onSaved={()=>{void api<Profile>("/self/profile").then(p=>setProfile(p)).catch(()=>setNotice("Learning saved. Reload profile before saving other changes."));}}/>}
       {notice && (
@@ -367,7 +371,7 @@ export default function PersonalWorkspace() {
         <div><p>{notice ? "Your workspace could not be loaded." : "Loading your workspace…"}</p>{notice && <button onClick={() => void load()}>Retry loading workspace</button>}</div>
       ) : (
         <>
-          {tab === "profile" && !editingProfile && <ProfileCard privateView profile={{...profile.details,unit:nodes.find(n=>n.id===profile.details.requested_unit_id)?.name}} onEdit={()=>{setEditingProfile(true);setNotice("");}}/>}
+          {tab === "profile" && !editingProfile && <ProfileCard privateView profile={{...profile.details,verified:verification.value?.verified,unit:nodes.find(n=>n.id===profile.details.requested_unit_id)?.name}} onEdit={()=>{setEditingProfile(true);setNotice("");}}/>}
           {tab === "profile" && editingProfile && (
             <form
               className="panel"
@@ -391,7 +395,7 @@ export default function PersonalWorkspace() {
                 {field("father_name", "Father’s name")}
                 {field("phone", "Mobile number", "tel")}
                 <label className="form-field">Blood group<select className="select" value={details.blood_group} onChange={e=>setDetails(d=>({...d,blood_group:e.target.value}))}><option value="">Don’t know / not provided</option>{["A+","A-","B+","B-","AB+","AB-","O+","O-"].map(g=><option key={g}>{g}</option>)}</select></label>
-                <fieldset className="address-fields"><legend>Blood donor directory</legend><label className="checkbox-row"><input type="checkbox" checked={details.donor_listed} onChange={e=>setDetails(d=>({...d,donor_listed:e.target.checked}))}/>List me as a blood donor and share my name, blood group, donor area and phone with signed-in users.</label><label>Donor area<input className="input" maxLength={160} value={details.donor_area} onChange={e=>setDetails(d=>({...d,donor_area:e.target.value}))}/></label><label>Availability<select className="select" value={details.donor_availability} onChange={e=>setDetails(d=>({...d,donor_availability:e.target.value}))}><option value="CONTACT_FIRST">Contact first</option><option value="AVAILABLE">Available</option><option value="UNAVAILABLE">Temporarily unavailable</option></select></label><p className="hint">Save your profile to update the directory. Uncheck donor listing at any time to remove your contact listing.</p></fieldset>
+                <fieldset className="address-fields"><legend>Blood donor directory</legend><label className="checkbox-row"><input type="checkbox" checked={details.donor_listed} onChange={e=>setDetails(d=>({...d,donor_listed:e.target.checked}))}/>List me as a blood donor and share my name, blood group, donor area and phone with signed-in users.</label><AddressFields blood label="Public donor area" value={details.donor_area} onChange={donor_area=>setDetails(d=>({...d,donor_area}))}/><label>Availability<select className="select" value={details.donor_availability} onChange={e=>setDetails(d=>({...d,donor_availability:e.target.value}))}><option value="CONTACT_FIRST">Contact first</option><option value="AVAILABLE">Available</option><option value="UNAVAILABLE">Temporarily unavailable</option></select></label><p className="hint">Save your profile to update the directory. Uncheck donor listing at any time to remove your contact listing.</p></fieldset>
                 <div className="form-field full"><label htmlFor="identity_number">Bangladesh National ID (NID) number</label><input id="identity_number" className="input" inputMode="numeric" maxLength={17} placeholder="10, 13 or 17 digit NID number" value={details.identity_number || ""} onChange={e=>setDetails(d=>({...d,identity_type:e.target.value ? "NID" : "", identity_number:e.target.value.replace(/\\D/g,"")}))}/><p className="hint">Optional. Stored securely and visible only to you, the Master Admin and Thana Admin.</p></div>
                 <h3 className="form-field full">2. Occupation & responsibility</h3>
                 {field("occupation", "Occupation")}

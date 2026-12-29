@@ -177,6 +177,8 @@ def test_normal_application_master_approval_and_email_signup(context, monkeypatc
     with h["session_factory"]() as db:
         user = db.query(AppUser).filter(AppUser.auth_sub == claims["sub"]).one()
         assert db.query(RoleGrant).filter(RoleGrant.user_id == user.id).count() == 0
+        from app.models import AuditLog
+        db.add(AuditLog(actor_id=admin.id, action="ACCOUNT_VERIFICATION_APPROVED", target_id=str(user.id), detail="Synthetic account approval"))
         db.add(RoleGrant(user_id=admin.id, role="THANA_ADMIN"))
         db.commit()
     original = claims["sub"]
@@ -209,6 +211,8 @@ def test_every_leader_requires_mfa(context, monkeypatch, role):
     assert c.post("/api/v1/account/register", headers=headers).status_code == 200
     with h["session_factory"]() as db:
         user = db.query(AppUser).filter(AppUser.auth_sub == claims["sub"]).one()
+        from app.models import AuditLog
+        db.add(AuditLog(actor_id=user.id, action="ACCOUNT_VERIFICATION_APPROVED", target_id=str(user.id), detail="Synthetic approved leader"))
         db.add(
             RoleGrant(
                 user_id=user.id,

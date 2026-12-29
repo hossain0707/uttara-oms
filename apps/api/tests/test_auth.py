@@ -65,5 +65,5 @@ def test_admin_mfa_and_unapproved_identity():
         assert error.value.status_code == 403
         db.query.return_value.filter.return_value.first.return_value = SimpleNamespace(id=uuid.uuid4(), email="test@example.invalid")
         db.query.return_value.filter.return_value.all.return_value = [SimpleNamespace(role="THANA_ADMIN", scope_node_id=None)]
-        with pytest.raises(HTTPException, match="Administrator MFA required"):
+        with patch("app.auth.verification_state", return_value={"verified": True, "verification_status": "VERIFIED"}), pytest.raises(HTTPException, match="Administrator MFA required"):
             current_actor(credentials, db)

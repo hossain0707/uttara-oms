@@ -90,7 +90,7 @@ def management(actor:Actor=Depends(current_actor),db:Session=Depends(get_db)):
 @router.post("/manage",status_code=201)
 def publish(body:Publication,actor:Actor=Depends(current_actor),db:Session=Depends(get_db)):
     require_admin(actor);lock_user(db,actor.id)
-    if db.query(CommunityPost).filter(CommunityPost.creator_id==actor.id,CommunityPost.archived.is_(False)).count()>=200:raise HTTPException(429,"Archive older items before adding more")
+    if db.query(CommunityPost).filter(CommunityPost.creator_id==actor.id,CommunityPost.recipient_id.is_(None),CommunityPost.archived.is_(False)).count()>=200:raise HTTPException(429,"Archive older items before adding more")
     row=CommunityPost(creator_id=actor.id,kind=body.kind,published=body.published,starts_at=body.starts_at,expires_at=body.expires_at,content_encrypted=pack({k:getattr(body,k) for k in ("title","description","location","link","category")}))
     db.add(row);db.flush();audit(db,actor,"COMMUNITY_POST_CREATED",row.id);db.commit();return view(row)
 
@@ -112,7 +112,7 @@ def tasks(actor:Actor=Depends(account_actor),db:Session=Depends(get_db)):
 @router.post("/tasks",status_code=201)
 def add_task(body:TaskSave,actor:Actor=Depends(account_actor),db:Session=Depends(get_db)):
     lock_user(db,actor.id)
-    if db.query(CommunityPost).filter(CommunityPost.recipient_id==actor.id,CommunityPost.archived.is_(False)).count()>=100:raise HTTPException(429,"Archive older tasks first")
+    if db.query(CommunityPost).filter(CommunityPost.recipient_id==actor.id,CommunityPost.kind=="TASK",CommunityPost.archived.is_(False)).count()>=100:raise HTTPException(429,"Archive older tasks first")
     row=CommunityPost(creator_id=actor.id,recipient_id=actor.id,kind="TASK",starts_at=body.due_at,content_encrypted=pack({"title":body.title}))
     db.add(row);db.flush();audit(db,actor,"PERSONAL_TASK_CREATED",row.id);db.commit();return view(row)
 
